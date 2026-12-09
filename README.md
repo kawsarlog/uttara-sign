@@ -1,133 +1,64 @@
-# Uttara Sign — Professional Signage Solutions
+# Uttara Sign – Premium Signage Solutions
 
-<p align="center">
-  <img src="public/favicon.png" alt="Uttara Sign Logo" width="100" />
-</p>
+A modern, responsive website for **Uttara Sign**, showcasing premium signage, branding, and custom visual communication solutions.
 
-<h3 align="center">Professional Signage Solutions for Every Business</h3>
+🌐 **Live Website:** https://uttara-sign-cm.vercel.app/
 
-<p align="center">
-  A modern, responsive and bilingual business website for Uttara Sign.
-</p>
-
-<p align="center">
-  <a href="https://uttara-sign-cm.vercel.app/">Live Website</a> |
-  <a href="https://github.com/MdShariyar56/uttara-sign">GitHub Repository</a>
-</p>
+💻 **GitHub Repository:** https://github.com/kawsarlog/uttara-sign
 
 ---
 
-## Project Overview
+## About the Project
 
-**Uttara Sign** is a modern business website built to showcase professional signage solutions for shops, offices, commercial buildings, retail spaces and organizations.
+Uttara Sign is a modern business website designed to present signage and branding services with a professional and engaging user experience.
 
-The website presents signage services, visual galleries, project examples, company information, service coverage and quotation request options through a clean and responsive interface.
+The website focuses on showcasing services, project galleries, company information, and providing visitors with an easy way to explore signage solutions.
 
-The website supports both English and Bengali languages to provide a better experience for a wider audience.
+## Features
 
-## Live Demo
-
-🌐 **Website:** https://uttara-sign-cm.vercel.app/
-
-💻 **GitHub:** https://github.com/MdShariyar56/uttara-sign
-
-## Key Features
-
-- Modern and professional user interface
-- Fully responsive design for mobile, tablet and desktop
-- English and Bengali language switching
-- Light and dark theme support
-- Animated sections and interactive UI elements
-- Dedicated service detail pages
-- Signage galleries and visual showcases
-- Project portfolio with category filtering
-- Company information and service-area sections
-- Frequently Asked Questions (FAQ)
-- Contact information and WhatsApp links
-- Quotation request form interface
-- SEO-friendly page structure
-- Reusable React components
-
-## Services
-
-The website showcases the following signage solutions:
-
-1. 3D Channel Letters
-2. LED Signage
-3. Acrylic Signage
-4. Stainless Steel Letters
-5. ACP Branding
-6. Shopfront Signage
-7. Office & Reception Signs
-8. Digital Printing & Banners
-9. Pylon & Outdoor Signs
-
-## Website Pages
-
-| Page | Description |
-|---|---|
-| Home | Main landing page and business overview |
-| About | Company information |
-| Services | Signage services overview |
-| Service Details | Individual signage service pages |
-| Projects | Visual project showcase |
-| Service Areas | Business service coverage |
-| FAQ | Frequently asked questions |
-| Contact | Contact information |
-| Get a Quote | Quotation request interface |
+- Modern and responsive user interface
+- English and Bangla language support
+- Light and Dark theme support
+- Animated sections and smooth transitions
+- Service detail pages
+- Project and portfolio gallery
+- Responsive navigation
+- Contact and inquiry sections
+- Optimized page layouts
 
 ## Technologies Used
 
-| Technology | Purpose |
-|---|---|
-| Next.js 16 | React framework and routing |
-| React | UI development |
-| JavaScript (JSX) | Application logic |
-| Tailwind CSS | Styling and responsive design |
-| Framer Motion | Animations and transitions |
-| Lucide React | Icons |
-| Next.js Image | Image optimization |
-| Vercel | Deployment and hosting |
+- Next.js
+- React.js
+- JavaScript (JSX)
+- Tailwind CSS
+- Framer Motion
+- Lucide React
+- SweetAlert2
+- Vercel
 
-## Project Structure
+## Project Services
 
-```text
-uttara-sign/
-├── public/
-│   └── images/
-├── src/
-│   ├── app/
-│   │   ├── about/
-│   │   ├── contact/
-│   │   ├── faq/
-│   │   ├── get-a-quote/
-│   │   ├── projects/
-│   │   ├── service-areas/
-│   │   ├── services/
-│   │   ├── globals.css
-│   │   ├── layout.jsx
-│   │   └── page.jsx
-│   └── components/
-│       ├── Home/
-│       ├── Navbar/
-│       ├── Footer/
-│       └── ServiceDetails/
-├── package.json
-├── next.config.mjs
-└── README.md
-```
+The website showcases different signage and branding solutions, including:
 
-*Note: Representative structure; additional project files may exist.*
+- Stainless Steel Letters
+- Acrylic Signage
+- Channel Letters
+- ACP Branding
+- LED Signage
+- Custom Signage Solutions
 
 ## Getting Started
+
+Follow these steps to run the project locally.
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/MdShariyar56/uttara-sign.git
+git clone https://github.com/kawsarlog/uttara-sign.git
 ```
 
-### 2. Navigate to the Project
+### 2. Navigate to the Project Folder
 
 ```bash
 cd uttara-sign
@@ -139,89 +70,41 @@ cd uttara-sign
 npm install
 ```
 
-### 4. Run Development Server
+### 4. Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-Open http://localhost:3000 in your browser.
+Open your browser and visit:
 
-### 5. Build for Production
-
-```bash
-npm run build
+```text
+http://localhost:3000
 ```
 
-### 6. Start Production Server
+## Available Scripts
 
-```bash
-npm run start
-```
-
-## Language Support
-
-The website supports:
-
-- English
-- Bengali (বাংলা)
-
-The language preference is managed through browser local storage using the key:
-
-```javascript
-uttara-language
-```
-
-## Design & User Experience
-
-- Clean and professional visual presentation
-- Consistent branding and color usage
-- Responsive layouts
-- Smooth animations and transitions
-- Easy navigation
-- Clear service presentation
-- Accessible contact and quotation options
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run build` | Build production application |
+| `npm run start` | Start production server |
+| `npm run lint` | Run ESLint |
 
 ## Deployment
 
 The project is deployed using **Vercel**.
 
-**Production URL:** https://uttara-sign-cm.vercel.app/
+Live URL: https://uttara-sign-cm.vercel.app/
 
-## Important Notes
+## Repository
 
-- The quotation form is currently a frontend demonstration interface.
-- Form submission and file storage require backend integration.
-- Portfolio visuals are illustrative examples of signage categories and should not be interpreted as verified completed client projects.
-- External image availability may depend on the original image hosts.
-
-## Future Improvements
-
-- Backend integration for quotation requests
-- Database integration
-- Image and document upload handling
-- Email notifications for quotation requests
-- Improved SEO and metadata
-- Performance optimization
-
-## Contact Information
-
-**Uttara Sign**
-
-- Location: Uttara Sector 15, Near Metro Center, Dhaka, Bangladesh
-- Phone: 01781681828
-- Email: uttarasignbd@gmail.com
+GitHub: https://github.com/kawsarlog/uttara-sign
 
 ## License
 
-This project is developed for Uttara Sign. Usage, modification and distribution should be authorized by the project owner.
+This project is created for Uttara Sign. All rights reserved.
 
 ---
 
-<p align="center">
-  Developed with ❤️ using Next.js and React.
-</p>
-
-<p align="center">
-  <a href="https://uttara-sign-cm.vercel.app/">Visit Uttara Sign</a>
-</p>
+**Developed with Next.js and React.**
