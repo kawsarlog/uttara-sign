@@ -208,6 +208,8 @@ export default function Hero() {
             return (
               <motion.li
                 key={stat.label}
+                // The phone number needs a full row on small screens
+                className={stat.href ? "col-span-2 lg:col-span-1" : undefined}
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "0px 0px -10% 0px" }}

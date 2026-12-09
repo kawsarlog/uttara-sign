@@ -163,7 +163,7 @@ function LanguageSwitch({ language, label }) {
 }
 
 const linkBase =
-  "relative rounded-md px-3 py-2 text-[15px] font-semibold transition-colors duration-200 hover:text-[#E63946]";
+  "relative whitespace-nowrap rounded-md px-3 py-2 text-[15px] font-semibold transition-colors duration-200 hover:text-[#E63946]";
 
 export default function Navbar() {
   const pathname = usePathname();

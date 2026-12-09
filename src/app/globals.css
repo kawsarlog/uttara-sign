@@ -42,6 +42,15 @@ body :lang(bn) {
   font-family: var(--font-bengali), var(--font-montserrat), system-ui, sans-serif;
 }
 
+/* Letter-spacing (Tailwind tracking-*) pulls Bangla conjuncts and the
+   matra line apart, so Bangla text always uses the font's own spacing. */
+:lang(bn) body,
+:lang(bn) body *,
+body :lang(bn),
+body :lang(bn) * {
+  letter-spacing: normal;
+}
+
 :where(a, button, input, select, textarea, summary):focus-visible {
   outline: 2px solid #e63946;
   outline-offset: 2px;
