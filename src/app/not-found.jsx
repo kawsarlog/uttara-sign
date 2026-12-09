@@ -9,7 +9,7 @@ export const metadata = {
 export default function NotFound() {
   return (
     <section className="flex min-h-[70vh] items-center bg-[var(--background)] px-5 py-24">
-      <div className="mx-auto max-w-xl text-center">
+      <div className="fade-up mx-auto max-w-xl text-center">
         <p className="text-sm font-bold uppercase tracking-[0.25em] text-[#E63946]">
           404
         </p>

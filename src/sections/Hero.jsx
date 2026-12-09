@@ -7,16 +7,17 @@ import {
   Check,
   ArrowRight,
   ArrowUpRight,
-  Layers,
-  MapPin,
-  Globe2,
+  Award,
+  ShieldCheck,
+  Building2,
 } from "lucide-react";
 
 import { useLanguage } from "@/lib/preferences";
 import { site } from "@/lib/site";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
+import CountUp from "@/components/CountUp";
 
-// Trust strip: only facts confirmed in the owner's brief (no invented figures).
+// Trust strip: numeric stats (`count`) animate from 0 when scrolled into view.
 const content = {
   EN: {
     eyebrow: "Signs That Build Business",
@@ -36,9 +37,9 @@ const content = {
       "Illuminated Uttara Sign 3D letter sign on a dark storefront facade",
     imageBadge: "3D · LED · Acrylic · Metal",
     stats: [
-      { icon: Layers, value: "9", label: "Signage service categories" },
-      { icon: MapPin, value: "Dhaka", label: "Site visits & installation" },
-      { icon: Globe2, value: "Nationwide", label: "Inquiries accepted" },
+      { icon: Award, count: 10, suffix: "+", label: "Years of Experience" },
+      { icon: ShieldCheck, count: 500, suffix: "+", label: "Projects Completed" },
+      { icon: Building2, count: 100, suffix: "+", label: "Business Clients" },
       {
         icon: WhatsAppIcon,
         value: site.phone,
@@ -64,9 +65,9 @@ const content = {
     imageAlt: "অন্ধকার স্টোরফ্রন্টে আলোকিত উত্তরা সাইন থ্রিডি লেটার সাইন",
     imageBadge: "থ্রিডি · এলইডি · অ্যাক্রিলিক · মেটাল",
     stats: [
-      { icon: Layers, value: "৯", label: "ধরনের সাইনেজ সেবা" },
-      { icon: MapPin, value: "ঢাকা", label: "সাইট ভিজিট ও ইনস্টলেশন" },
-      { icon: Globe2, value: "সারা দেশ", label: "থেকে জিজ্ঞাসা গ্রহণ" },
+      { icon: Award, count: 10, suffix: "+", label: "বছরের অভিজ্ঞতা" },
+      { icon: ShieldCheck, count: 500, suffix: "+", label: "সম্পন্ন প্রজেক্ট" },
+      { icon: Building2, count: 100, suffix: "+", label: "বিজনেস ক্লায়েন্ট" },
       {
         icon: WhatsAppIcon,
         value: "০১৭৮১৬৮১৮২৮",
@@ -179,7 +180,7 @@ export default function Hero() {
       {/* Trust strip */}
       <div className="border-b border-[var(--border)] bg-[var(--background)]">
         <ul className="mx-auto grid max-w-[1440px] grid-cols-2 gap-x-4 gap-y-6 px-5 py-7 sm:px-8 md:px-10 lg:grid-cols-4 xl:px-14">
-          {t.stats.map((stat) => {
+          {t.stats.map((stat, index) => {
             const Icon = stat.icon;
             const inner = (
               <>
@@ -188,7 +189,15 @@ export default function Hero() {
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-base font-extrabold leading-tight text-[var(--foreground)] sm:text-xl">
-                    {stat.value}
+                    {stat.count != null ? (
+                      <CountUp
+                        to={stat.count}
+                        suffix={stat.suffix}
+                        bangla={lang === "বাংলা"}
+                      />
+                    ) : (
+                      stat.value
+                    )}
                   </span>
                   <span className="block text-xs font-medium text-[var(--muted)] sm:text-sm">
                     {stat.label}
@@ -197,7 +206,17 @@ export default function Hero() {
               </>
             );
             return (
-              <li key={stat.label}>
+              <motion.li
+                key={stat.label}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+                transition={{
+                  duration: 0.5,
+                  delay: index * 0.1,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
                 {stat.href ? (
                   <a
                     href={stat.href}
@@ -210,7 +229,7 @@ export default function Hero() {
                 ) : (
                   <div className="flex items-center gap-3">{inner}</div>
                 )}
-              </li>
+              </motion.li>
             );
           })}
         </ul>

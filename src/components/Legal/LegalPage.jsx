@@ -1,9 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ArrowUpRight, Mail, Phone, MapPin } from "lucide-react";
 import { useLanguage } from "@/lib/preferences";
 import { site } from "@/lib/site";
+
+const ease = [0.22, 1, 0.36, 1];
+const reveal = {
+  initial: { opacity: 0, y: 18 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "0px 0px -8% 0px" },
+  transition: { duration: 0.5, ease },
+};
 
 const labels = {
   EN: {
@@ -30,7 +39,13 @@ export default function LegalPage({ content }) {
   return (
     <article className="bg-[var(--background)] text-[var(--foreground)]">
       <header className="border-b border-[var(--border)] bg-[var(--surface)]">
-        <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
+        <motion.div
+          key={lang}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease }}
+          className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20"
+        >
           <div className="mb-5 flex items-center gap-3">
             <span className="h-[2px] w-9 bg-[#E63946]" />
             <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#E63946]">
@@ -46,7 +61,7 @@ export default function LegalPage({ content }) {
           <p className="mt-6 text-sm font-medium text-[var(--muted)]">
             {l.updated}: {t.updated}
           </p>
-        </div>
+        </motion.div>
       </header>
 
       <div className="mx-auto grid max-w-5xl gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[220px_1fr] lg:py-20">
@@ -72,10 +87,11 @@ export default function LegalPage({ content }) {
 
         <div className="space-y-11">
           {t.sections.map((section, index) => (
-            <section
+            <motion.section
               key={section.heading}
               id={`section-${index + 1}`}
               className="scroll-mt-28"
+              {...reveal}
             >
               <h2 className="text-xl font-bold sm:text-2xl">
                 <span className="mr-2 text-[#E63946]">{index + 1}.</span>
@@ -102,10 +118,12 @@ export default function LegalPage({ content }) {
                   ))}
                 </ul>
               )}
-            </section>
+            </motion.section>
           ))}
 
-          <aside className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+          <motion.aside
+            {...reveal}
+            className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
             <h2 className="text-lg font-bold">{l.questions}</h2>
             <p className="mt-2 text-sm text-[var(--muted)]">{l.questionsText}</p>
             <ul className="mt-5 space-y-3 text-sm">
@@ -133,7 +151,7 @@ export default function LegalPage({ content }) {
               {l.contact}
               <ArrowUpRight size={16} />
             </Link>
-          </aside>
+          </motion.aside>
         </div>
       </div>
     </article>

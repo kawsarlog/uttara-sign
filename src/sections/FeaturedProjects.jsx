@@ -190,14 +190,26 @@ const serviceByCategory = {
   printing: "digital-printing-banners",
 };
 
-function ProjectCard({ project, illustrativeBadge, viewService }) {
+const reveal = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "0px 0px -10% 0px" },
+  transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+};
+
+function ProjectCard({ project, index, illustrativeBadge, viewService }) {
   return (
     <motion.li
       layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -5% 0px" }}
       exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      transition={{
+        duration: 0.45,
+        delay: (index % 4) * 0.08,
+        ease: [0.22, 1, 0.36, 1],
+      }}
     >
       <Link
         href={`/services/${serviceByCategory[project.categoryKey]}`}
@@ -251,7 +263,10 @@ export default function FeaturedProjects() {
       className="bg-[var(--surface)] py-20 text-[var(--foreground)] sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-5 md:px-10 xl:px-14">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <motion.div
+          {...reveal}
+          className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end"
+        >
           <div className="max-w-[680px]">
             <p className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.22em] text-[#E63946]">
               <span className="h-[2px] w-9 bg-[#E63946]" />
@@ -276,10 +291,12 @@ export default function FeaturedProjects() {
             {t.viewAll}
             <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
           </Link>
-        </div>
+        </motion.div>
 
         {/* Filters */}
-        <div
+        <motion.div
+          {...reveal}
+          transition={{ ...reveal.transition, delay: 0.1 }}
           role="group"
           aria-label={t.eyebrow}
           className="-mx-5 mt-10 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
@@ -302,18 +319,19 @@ export default function FeaturedProjects() {
               </button>
             );
           })}
-        </div>
+        </motion.div>
 
         {/* Grid */}
         <motion.ul
           layout
           className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5"
         >
-          <AnimatePresence mode="popLayout" initial={false}>
-            {filteredProjects.map((project) => (
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project, index) => (
               <ProjectCard
                 key={`${lang}-${project.id}`}
                 project={project}
+                index={index}
                 illustrativeBadge={t.illustrativeBadge}
                 viewService={t.viewService}
               />
@@ -327,7 +345,10 @@ export default function FeaturedProjects() {
         </p>
 
         {/* CTA */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-5 rounded-2xl bg-[#1D1D1D] p-7 text-white sm:flex-row sm:items-center sm:p-9">
+        <motion.div
+          {...reveal}
+          className="mt-12 flex flex-col items-start justify-between gap-5 rounded-2xl bg-[#1D1D1D] p-7 text-white sm:flex-row sm:items-center sm:p-9"
+        >
           <div>
             <h3 className="text-xl font-bold sm:text-2xl">{t.ctaTitle}</h3>
             <p className="mt-2 text-sm text-white/65">{t.ctaDescription}</p>
@@ -339,7 +360,7 @@ export default function FeaturedProjects() {
             {t.ctaButton}
             <ArrowUpRight size={18} />
           </Link>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
