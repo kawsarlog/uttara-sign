@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import {
@@ -11,6 +10,8 @@ import {
   Navigation,
   CheckCircle2,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
+import { site } from "@/lib/site";
 
 const content = {
   EN: {
@@ -88,38 +89,8 @@ const content = {
 };
 
 export default function ServiceArea() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
 
-  useEffect(() => {
-    const savedLang = localStorage.getItem("uttara-language");
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === "uttara-language" &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 
@@ -200,7 +171,7 @@ export default function ServiceArea() {
               </Link>
 
               <a
-                href="https://wa.me/8801781681828"
+                href={site.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-3 rounded-md border px-6 py-3.5 text-sm font-semibold transition-all hover:border-[#E63946] hover:text-[#E63946]"

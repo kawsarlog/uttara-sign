@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+
+const noopSubscribe = () => () => {};
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -14,6 +16,9 @@ import {
   X,
   Sparkles,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
+import { sendLeadViaWhatsApp } from "@/lib/whatsapp-lead";
+import { site } from "@/lib/site";
 
 const content = {
   EN: {
@@ -36,9 +41,9 @@ const content = {
     quickDescription:
       "Contact our team directly through WhatsApp to discuss your signage project.",
     quickCta: "Start a Conversation",
-    successTitle: "Form Validation Successful!",
+    successTitle: "Almost done: send it on WhatsApp",
     successDescription:
-      "This is a frontend demo. Your information has not been sent or saved. Backend integration is required to submit your quotation request.",
+      "WhatsApp has opened with your project details filled in. Press send and our team will reply with a quotation. If it did not open, call 01781681828.",
     backToForm: "Back to Form",
     formTitle: "Request a Quotation",
     formSubtitle: "Fill in your project details below.",
@@ -126,9 +131,9 @@ const content = {
     quickDescription:
       "আপনার সাইনেজ প্রজেক্ট নিয়ে সরাসরি হোয়াটসঅ্যাপে আমাদের টিমের সাথে যোগাযোগ করুন।",
     quickCta: "কথা শুরু করুন",
-    successTitle: "ফর্ম ভ্যালিডেশন সফল হয়েছে!",
+    successTitle: "প্রায় শেষ: হোয়াটসঅ্যাপে পাঠিয়ে দিন",
     successDescription:
-      "এটি একটি ফ্রন্টএন্ড ডেমো। আপনার তথ্য পাঠানো বা সংরক্ষণ করা হয়নি। কোটেশন রিকোয়েস্ট জমা দিতে ব্যাকএন্ড ইন্টিগ্রেশন প্রয়োজন।",
+      "আপনার প্রজেক্টের তথ্যসহ হোয়াটসঅ্যাপ খুলেছে। সেন্ড চাপুন, আমাদের টিম কোটেশন নিয়ে যোগাযোগ করবে। না খুললে ০১৭৮১৬৮১৮২৮ নম্বরে কল করুন।",
     backToForm: "ফর্মে ফিরে যান",
     formTitle: "কোটেশনের জন্য অনুরোধ করুন",
     formSubtitle: "নিচে আপনার প্রজেক্টের বিস্তারিত তথ্য পূরণ করুন।",
@@ -209,41 +214,14 @@ const inputClass =
   "w-full rounded-xl border px-4 py-3.5 text-sm outline-none transition-all duration-200 focus:border-[#E63946] focus:ring-4 focus:ring-[#E63946]/10";
 
 export default function QuoteSection() {
-  const [lang, setLang] = useState("EN");
-  const [minDate, setMinDate] = useState("");
+  const lang = useLanguage();
+  const minDate = useSyncExternalStore(
+    noopSubscribe,
+    () => new Date().toISOString().split("T")[0],
+    () => ""
+  );
 
-  useEffect(() => {
-    setMinDate(new Date().toISOString().split("T")[0]);
 
-    const savedLang = localStorage.getItem("uttara-language");
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === "uttara-language" &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 
@@ -360,12 +338,26 @@ export default function QuoteSection() {
 
     if (!validateForm()) return;
 
+    sendLeadViaWhatsApp("New quote request (website)", [
+      ["Name", formData.fullName],
+      ["Phone", formData.phone],
+      ["Business", formData.business],
+      ["Email", formData.email],
+      ["Location", formData.location],
+      ["Service", formData.service],
+      ["Size", formData.size],
+      ["Material/lighting", formData.material],
+      ["Budget", formData.budget],
+      ["Needed by", formData.completionDate],
+      ["Details", formData.description],
+      [
+        "Reference files",
+        files.length
+          ? `${files.map((file) => file.name).join(", ")} (will share on WhatsApp)`
+          : "",
+      ],
+    ]);
     setSubmitted(true);
-
-    console.log("Quote request preview:", {
-      ...formData,
-      referenceFiles: files.map((file) => file.name),
-    });
   };
 
   return (
@@ -442,7 +434,7 @@ export default function QuoteSection() {
               {/* Contact Details */}
               <div className="mt-9 space-y-5 border-t border-white/15 pt-7">
                 <a
-                  href="tel:01781681828"
+                  href="tel:+8801781681828"
                   className="group flex items-center gap-4 rounded-xl p-1.5 transition-colors hover:bg-white/5"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E63946]/15 text-[#E63946] transition-colors group-hover:bg-[#E63946] group-hover:text-white">
@@ -460,7 +452,7 @@ export default function QuoteSection() {
                 </a>
 
                 <a
-                  href="https://wa.me/8801781681828"
+                  href={site.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex items-center gap-4 rounded-xl p-1.5 transition-colors hover:bg-white/5"
@@ -521,7 +513,7 @@ export default function QuoteSection() {
                 </p>
 
                 <a
-                  href="https://wa.me/8801781681828"
+                  href={site.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#E63946] transition-colors hover:text-[#ff5765]"

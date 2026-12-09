@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 
 import Link from "next/link";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -127,43 +127,10 @@ const content = {
 };
 
 export default function LEDSignageFAQ() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  useEffect(() => {
-    const savedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
 
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-        setActiveIndex(0);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === LANGUAGE_STORAGE_KEY &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-        setActiveIndex(0);
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 

@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -10,8 +9,8 @@ import {
   Printer,
   Sparkles,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -38,35 +37,8 @@ const content = {
 };
 
 export default function DigitalPrintingBannersHero() {
-  const [language, setLanguage] = useState("EN");
+  const language = useLanguage();
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLanguage = localStorage.getItem(
-        LANGUAGE_STORAGE_KEY
-      );
-
-      setLanguage(savedLanguage === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener(
-      "uttara-language-change",
-      updateLanguage
-    );
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener(
-        "uttara-language-change",
-        updateLanguage
-      );
-
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[language];
 
@@ -144,7 +116,7 @@ export default function DigitalPrintingBannersHero() {
             <div className="absolute -right-5 -top-5 h-32 w-32 rounded-full border border-[var(--brand)]/20 sm:-right-7 sm:-top-7" />
 
             <div className="relative h-[360px] overflow-hidden rounded-[2rem] bg-[var(--surface)] sm:h-[470px] lg:h-[540px]">
-              <img
+              <img loading="lazy" decoding="async"
                 src="https://images.unsplash.com/photo-1562654501-a0ccc0fc3fb1?auto=format&fit=crop&w=1500&q=90"
                 alt={t.imageAlt}
                 className="h-full w-full object-cover"

@@ -7,10 +7,13 @@ import ShopfrontSignageProcess from "@/components/ServiceDetails/ShopfrontSignag
 import ShopfrontSignageGallery from "@/components/ServiceDetails/ShopfrontSignage/ShopfrontSignageGallery";
 import ShopfrontSignageFAQ from "@/components/ServiceDetails/ShopfrontSignage/ShopfrontSignageFAQ";
 import ShopfrontSignageCTA from "@/components/ServiceDetails/ShopfrontSignage/ShopfrontSignageCTA";
+import { serviceMetadata } from "@/lib/site";
+
+export const metadata = serviceMetadata("shopfront-signage");
 
 export default function ShopfrontSignagePage() {
   return (
-    <main>
+    <>
       <ShopfrontSignageHero />
       <ShopfrontSignageOverview />
       <ShopfrontSignageTypes />
@@ -20,6 +23,6 @@ export default function ShopfrontSignagePage() {
       <ShopfrontSignageGallery />
       <ShopfrontSignageFAQ />
       <ShopfrontSignageCTA />
-    </main>
+    </>
   );
 }

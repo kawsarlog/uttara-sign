@@ -7,12 +7,13 @@ import ChannelLetterProcess from "@/components/ServiceDetails/ChannelLetter/Chan
 import ChannelLetterGallery from "@/components/ServiceDetails/ChannelLetter/ChannelLetterGallery";
 import ChannelLetterFAQ from "@/components/ServiceDetails/ChannelLetter/ChannelLetterFAQ";
 import ChannelLetterCTA from "@/components/ServiceDetails/ChannelLetter/ChannelLetterCTA";
+import { serviceMetadata } from "@/lib/site";
 
-
+export const metadata = serviceMetadata("3d-channel-letter-signs");
 
 export default function ChannelLetterPage() {
   return (
-    <main>
+    <>
       <ChannelLetterHero />
       <ChannelLetterOverview />
       <ChannelLetterTypes />
@@ -22,7 +23,6 @@ export default function ChannelLetterPage() {
       <ChannelLetterGallery />
       <ChannelLetterFAQ />
       <ChannelLetterCTA />
-      
-    </main>
+    </>
   );
 }

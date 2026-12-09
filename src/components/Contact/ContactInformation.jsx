@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -11,8 +10,9 @@ import {
   MessageCircle,
   ArrowUpRight,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
+import { site } from "@/lib/site";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const contactItems = [
   {
@@ -85,7 +85,7 @@ const contactItems = [
       বাংলা: "আপনার প্রজেক্ট নিয়ে দ্রুত আলোচনার জন্য মেসেজ করুন।",
     },
     value: "+880 1781-681828",
-    href: "https://wa.me/8801781681828",
+    href: site.whatsappUrl,
     action: {
       EN: "Start Chat",
       বাংলা: "চ্যাট শুরু করুন",
@@ -114,40 +114,8 @@ const content = {
 };
 
 export default function ContactInformation() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
 
-  useEffect(() => {
-    const savedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === LANGUAGE_STORAGE_KEY &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 

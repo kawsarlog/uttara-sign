@@ -12,8 +12,8 @@ import {
   X,
   Maximize2,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 const FALLBACK_IMAGE = "/images/services/services-hero.jpg";
 
 const content = {
@@ -51,37 +51,10 @@ const fadeUp = {
 };
 
 export default function ProjectGallery({ project }) {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
   const [activeImage, setActiveImage] = useState(null);
   const [imageErrors, setImageErrors] = useState({});
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLanguage = localStorage.getItem(
-        LANGUAGE_STORAGE_KEY
-      );
-
-      setLang(savedLanguage === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener(
-      "uttara-language-change",
-      updateLanguage
-    );
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener(
-        "uttara-language-change",
-        updateLanguage
-      );
-
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[lang];
 
@@ -130,9 +103,12 @@ export default function ProjectGallery({ project }) {
     if (activeImage === null) return;
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") closeImage();
-      if (event.key === "ArrowLeft") showPrevious();
-      if (event.key === "ArrowRight") showNext();
+      const count = galleryImages.length;
+      if (event.key === "Escape") setActiveImage(null);
+      if (event.key === "ArrowLeft")
+        setActiveImage((current) => (current === 0 ? count - 1 : current - 1));
+      if (event.key === "ArrowRight")
+        setActiveImage((current) => (current === count - 1 ? 0 : current + 1));
     };
 
     const previousOverflow = document.body.style.overflow;
@@ -144,7 +120,7 @@ export default function ProjectGallery({ project }) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [activeImage]);
+  }, [activeImage, galleryImages.length]);
 
   const formattedIndex = (index) =>
     lang === "বাংলা"

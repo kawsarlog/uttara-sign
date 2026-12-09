@@ -10,8 +10,8 @@ import {
   Sparkles,
   MoveRight,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 const FALLBACK_IMAGE = "/images/services/services-hero.jpg";
 
 const content = {
@@ -116,11 +116,8 @@ const fadeUp = {
 };
 
 function RelatedProjectImage({ src, alt }) {
-  const [imageSrc, setImageSrc] = useState(src);
-
-  useEffect(() => {
-    setImageSrc(src);
-  }, [src]);
+  const [failedSrc, setFailedSrc] = useState(null);
+  const imageSrc = failedSrc === src ? FALLBACK_IMAGE : src;
 
   return (
     <Image
@@ -129,9 +126,7 @@ function RelatedProjectImage({ src, alt }) {
       fill
       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
       onError={() => {
-        if (imageSrc !== FALLBACK_IMAGE) {
-          setImageSrc(FALLBACK_IMAGE);
-        }
+        setFailedSrc(src);
       }}
       className="object-cover transition-transform duration-700 group-hover:scale-105"
     />
@@ -139,35 +134,8 @@ function RelatedProjectImage({ src, alt }) {
 }
 
 export default function RelatedProjects({ currentSlug }) {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLanguage = localStorage.getItem(
-        LANGUAGE_STORAGE_KEY
-      );
-
-      setLang(savedLanguage === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener(
-      "uttara-language-change",
-      updateLanguage
-    );
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener(
-        "uttara-language-change",
-        updateLanguage
-      );
-
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[lang];
 

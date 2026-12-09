@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -9,8 +8,8 @@ import {
   MoveRight,
   Sparkles,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -37,35 +36,8 @@ const content = {
 };
 
 export default function ProjectDetailsCTA() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLanguage = localStorage.getItem(
-        LANGUAGE_STORAGE_KEY
-      );
-
-      setLang(savedLanguage === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener(
-      "uttara-language-change",
-      updateLanguage
-    );
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener(
-        "uttara-language-change",
-        updateLanguage
-      );
-
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[lang];
 

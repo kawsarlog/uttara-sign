@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Store,
@@ -12,8 +11,8 @@ import {
   CarFront,
   ArrowUpRight,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -150,24 +149,8 @@ const content = {
 };
 
 export default function PylonOutdoorSignsApplications() {
-  const [language, setLanguage] = useState("EN");
+  const language = useLanguage();
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      setLanguage(savedLanguage === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener("uttara-language-change", updateLanguage);
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", updateLanguage);
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[language];
 

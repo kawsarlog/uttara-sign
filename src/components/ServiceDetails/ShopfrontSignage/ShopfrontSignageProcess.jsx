@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
     MessageCircle,
@@ -12,6 +11,7 @@ import {
     ArrowUpRight,
     ShieldCheck
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
 const content = {
     EN: {
@@ -114,24 +114,8 @@ const content = {
 };
 
 export default function ShopfrontSignageProcess() {
-    const [language, setLanguage] = useState("EN");
+    const language = useLanguage();
 
-    useEffect(() => {
-        const updateLanguage = () => {
-            const saved = localStorage.getItem("uttara-language");
-            setLanguage(saved === "বাংলা" ? "বাংলা" : "EN");
-        };
-
-        updateLanguage();
-
-        window.addEventListener("uttara-language-change", updateLanguage);
-        window.addEventListener("storage", updateLanguage);
-
-        return () => {
-            window.removeEventListener("uttara-language-change", updateLanguage);
-            window.removeEventListener("storage", updateLanguage);
-        };
-    }, []);
 
     const t = content[language];
 

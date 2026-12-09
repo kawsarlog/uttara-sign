@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -10,8 +9,8 @@ import {
   Layers3,
   Sparkles,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -38,35 +37,8 @@ const content = {
 };
 
 export default function OfficeReceptionSignsHero() {
-  const [language, setLanguage] = useState("EN");
+  const language = useLanguage();
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLanguage = localStorage.getItem(
-        LANGUAGE_STORAGE_KEY
-      );
-
-      setLanguage(savedLanguage === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener(
-      "uttara-language-change",
-      updateLanguage
-    );
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener(
-        "uttara-language-change",
-        updateLanguage
-      );
-
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[language];
 
@@ -144,7 +116,7 @@ export default function OfficeReceptionSignsHero() {
           <div className="absolute -right-5 -top-5 h-32 w-32 rounded-full bg-[var(--brand)]/10 blur-3xl" />
 
           <div className="group relative h-[360px] overflow-hidden rounded-3xl bg-[var(--surface)] sm:h-[440px] lg:h-[520px]">
-            <img
+            <img loading="lazy" decoding="async"
               src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1500&q=90"
               alt={t.visualLabel}
               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"

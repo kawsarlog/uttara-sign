@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { MoveUpRight, Sparkles } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 const FALLBACK_IMAGE = "/images/services/services-hero.jpg";
 
 const content = {
@@ -53,11 +53,8 @@ const content = {
 };
 
 function SpotlightImage({ src, alt }) {
-  const [imgSrc, setImgSrc] = useState(src);
-
-  useEffect(() => {
-    setImgSrc(src);
-  }, [src]);
+  const [failedSrc, setFailedSrc] = useState(null);
+  const imgSrc = failedSrc === src ? FALLBACK_IMAGE : src;
 
   return (
     <Image
@@ -66,9 +63,7 @@ function SpotlightImage({ src, alt }) {
       fill
       sizes="(max-width: 1024px) 100vw, 60vw"
       onError={() => {
-        if (imgSrc !== FALLBACK_IMAGE) {
-          setImgSrc(FALLBACK_IMAGE);
-        }
+        setFailedSrc(src);
       }}
       className="object-cover transition-transform duration-1000 hover:scale-105"
     />
@@ -76,38 +71,8 @@ function SpotlightImage({ src, alt }) {
 }
 
 export default function FeaturedProject() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
 
-  useEffect(() => {
-    const savedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === LANGUAGE_STORAGE_KEY &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 

@@ -1,4 +1,3 @@
-
 import StainlessSteelLettersHero from "@/components/ServiceDetails/StainlessSteelLetters/StainlessSteelLettersHero";
 import StainlessSteelLettersOverview from "@/components/ServiceDetails/StainlessSteelLetters/StainlessSteelLettersOverview";
 import StainlessSteelLettersTypes from "@/components/ServiceDetails/StainlessSteelLetters/StainlessSteelLettersTypes";
@@ -8,10 +7,13 @@ import StainlessSteelLettersProcess from "@/components/ServiceDetails/StainlessS
 import StainlessSteelLettersGallery from "@/components/ServiceDetails/StainlessSteelLetters/StainlessSteelLettersGallery";
 import StainlessSteelLettersFAQ from "@/components/ServiceDetails/StainlessSteelLetters/StainlessSteelLettersFAQ";
 import StainlessSteelLettersCTA from "@/components/ServiceDetails/StainlessSteelLetters/StainlessSteelLettersCTA";
+import { serviceMetadata } from "@/lib/site";
+
+export const metadata = serviceMetadata("stainless-steel-letters");
 
 export default function StainlessSteelLettersPage() {
   return (
-    <main>
+    <>
       <StainlessSteelLettersHero />
       <StainlessSteelLettersOverview />
       <StainlessSteelLettersTypes />
@@ -21,6 +23,6 @@ export default function StainlessSteelLettersPage() {
       <StainlessSteelLettersGallery />
       <StainlessSteelLettersFAQ />
       <StainlessSteelLettersCTA />
-    </main>
+    </>
   );
 }

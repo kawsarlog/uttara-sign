@@ -7,10 +7,13 @@ import DigitalPrintingBannersProcess from "@/components/ServiceDetails/DigitalPr
 import DigitalPrintingBannersGallery from "@/components/ServiceDetails/DigitalPrintingBanners/DigitalPrintingBannersGallery";
 import DigitalPrintingBannersFAQ from "@/components/ServiceDetails/DigitalPrintingBanners/DigitalPrintingBannersFAQ";
 import DigitalPrintingBannersCTA from "@/components/ServiceDetails/DigitalPrintingBanners/DigitalPrintingBannersCTA";
+import { serviceMetadata } from "@/lib/site";
+
+export const metadata = serviceMetadata("digital-printing-banners");
 
 export default function DigitalPrintingBannersPage() {
   return (
-    <main>
+    <>
       <DigitalPrintingBannersHero />
       <DigitalPrintingBannersOverview />
       <DigitalPrintingBannersTypes />
@@ -20,6 +23,6 @@ export default function DigitalPrintingBannersPage() {
       <DigitalPrintingBannersGallery />
       <DigitalPrintingBannersFAQ />
       <DigitalPrintingBannersCTA />
-    </main>
+    </>
   );
 }

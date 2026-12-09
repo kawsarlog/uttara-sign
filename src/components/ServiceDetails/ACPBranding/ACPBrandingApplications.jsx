@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Store,
@@ -14,8 +14,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -163,25 +163,9 @@ const images = [
 ];
 
 export default function ACPBrandingApplications() {
-  const [language, setLanguage] = useState("EN");
+  const language = useLanguage();
   const [failedImages, setFailedImages] = useState({});
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      setLanguage(savedLanguage === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener("uttara-language-change", updateLanguage);
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", updateLanguage);
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[language];
 

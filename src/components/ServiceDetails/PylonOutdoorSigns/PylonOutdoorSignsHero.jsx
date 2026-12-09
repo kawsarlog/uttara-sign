@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -10,8 +9,8 @@ import {
   MapPin,
   Sparkles,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -40,24 +39,8 @@ const content = {
 };
 
 export default function PylonOutdoorSignsHero() {
-  const [language, setLanguage] = useState("EN");
+  const language = useLanguage();
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      setLanguage(savedLanguage === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener("uttara-language-change", updateLanguage);
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", updateLanguage);
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[language];
 
@@ -65,7 +48,7 @@ export default function PylonOutdoorSignsHero() {
     <section className="relative isolate min-h-[650px] overflow-hidden bg-[#151515] text-white sm:min-h-[700px] lg:min-h-[760px]">
       {/* Background Image */}
       <div className="absolute inset-0 -z-20">
-        <img
+        <img loading="lazy" decoding="async"
           src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=90"
           alt="Modern commercial building with outdoor architectural signage"
           className="h-full w-full object-cover"

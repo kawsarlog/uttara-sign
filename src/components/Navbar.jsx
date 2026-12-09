@@ -1,12 +1,10 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-
 import {
   Menu,
   X,
@@ -14,30 +12,42 @@ import {
   Moon,
   ChevronDown,
   ArrowUpRight,
-  MessageCircle,
+  Phone,
 } from "lucide-react";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
+import {
+  LANGUAGES,
+  setLanguage,
+  setTheme,
+  useLanguage,
+  useTheme,
+} from "@/lib/preferences";
+import { site } from "@/lib/site";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 
 const content = {
   EN: {
-    home: "Home",
     services: "Services",
     ourServices: "Our Services",
-    viewAll: "View All",
-    allServices: "All Services",
-    faq: "FAQ",
+    viewAll: "View all services",
     getQuote: "Get a Quote",
+    call: "Call",
     whatsapp: "WhatsApp",
-    toggleTheme: "Toggle dark and light mode",
-    toggleMobileTheme: "Toggle theme",
-    toggleMobileMenu: "Toggle mobile menu",
+    toggleTheme: "Switch between dark and light mode",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    language: "Language",
+    homeAria: "Uttara Sign home",
     whatsappAria: "Chat with Uttara Sign on WhatsApp",
     navigation: [
       { name: "Home", href: "/" },
       { name: "Projects", href: "/projects" },
       { name: "About", href: "/about" },
       { name: "Contact", href: "/contact" },
+    ],
+    more: [
+      { name: "Service Areas", href: "/service-areas" },
+      { name: "FAQ", href: "/faq" },
     ],
     servicesList: [
       { name: "3D Channel Letters", slug: "3d-channel-letter-signs" },
@@ -47,26 +57,23 @@ const content = {
       { name: "ACP Branding", slug: "acp-branding" },
       { name: "Shopfront Signage", slug: "shopfront-signage" },
       { name: "Office & Reception Signs", slug: "office-reception-signs" },
-      {
-        name: "Digital Printing & Banners",
-        slug: "digital-printing-banners",
-      },
+      { name: "Digital Printing & Banners", slug: "digital-printing-banners" },
       { name: "Pylon & Outdoor Signs", slug: "pylon-outdoor-signs" },
     ],
   },
 
   বাংলা: {
-    home: "হোম",
     services: "সেবাসমূহ",
     ourServices: "আমাদের সেবাসমূহ",
-    viewAll: "সব দেখুন",
-    allServices: "সব সেবা",
-    faq: "সাধারণ জিজ্ঞাসা",
+    viewAll: "সব সেবা দেখুন",
     getQuote: "কোটেশন নিন",
+    call: "কল",
     whatsapp: "হোয়াটসঅ্যাপ",
     toggleTheme: "ডার্ক ও লাইট মোড পরিবর্তন করুন",
-    toggleMobileTheme: "থিম পরিবর্তন করুন",
-    toggleMobileMenu: "মোবাইল মেনু খুলুন বা বন্ধ করুন",
+    openMenu: "মেনু খুলুন",
+    closeMenu: "মেনু বন্ধ করুন",
+    language: "ভাষা",
+    homeAria: "উত্তরা সাইন হোম",
     whatsappAria: "হোয়াটসঅ্যাপে উত্তরা সাইনের সাথে কথা বলুন",
     navigation: [
       { name: "হোম", href: "/" },
@@ -74,672 +81,464 @@ const content = {
       { name: "আমাদের সম্পর্কে", href: "/about" },
       { name: "যোগাযোগ", href: "/contact" },
     ],
+    more: [
+      { name: "সেবার এলাকা", href: "/service-areas" },
+      { name: "সাধারণ জিজ্ঞাসা", href: "/faq" },
+    ],
     servicesList: [
       { name: "থ্রিডি চ্যানেল লেটারস", slug: "3d-channel-letter-signs" },
       { name: "এলইডি সাইনেজ", slug: "led-signage" },
       { name: "অ্যাক্রিলিক সাইনেজ", slug: "acrylic-signage" },
-      {
-        name: "স্টেইনলেস স্টিল লেটারস",
-        slug: "stainless-steel-letters",
-      },
+      { name: "স্টেইনলেস স্টিল লেটারস", slug: "stainless-steel-letters" },
       { name: "এসিপি ব্র্যান্ডিং", slug: "acp-branding" },
       { name: "শপফ্রন্ট সাইনেজ", slug: "shopfront-signage" },
-      {
-        name: "অফিস ও রিসিপশন সাইনস",
-        slug: "office-reception-signs",
-      },
-      {
-        name: "ডিজিটাল প্রিন্টিং ও ব্যানার",
-        slug: "digital-printing-banners",
-      },
+      { name: "অফিস ও রিসিপশন সাইনস", slug: "office-reception-signs" },
+      { name: "ডিজিটাল প্রিন্টিং ও ব্যানার", slug: "digital-printing-banners" },
       { name: "পাইলন ও আউটডোর সাইনস", slug: "pylon-outdoor-signs" },
     ],
   },
 };
 
-function readSavedLanguage() {
-  if (typeof window === "undefined") return null;
-
-  try {
-    const fromStorage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-
-    if (fromStorage === "EN" || fromStorage === "বাংলা") {
-      return fromStorage;
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-
-  try {
-    const match = document.cookie
-      .split("; ")
-      .find((row) => row.startsWith(`${LANGUAGE_STORAGE_KEY}=`));
-
-    if (match) {
-      const value = decodeURIComponent(match.split("=")[1]);
-
-      if (value === "EN" || value === "বাংলা") {
-        return value;
-      }
-    }
-  } catch {
-    // Ignore cookie access errors
-  }
-
-  return null;
+function subscribeScroll(callback) {
+  window.addEventListener("scroll", callback, { passive: true });
+  return () => window.removeEventListener("scroll", callback);
 }
 
-function persistLanguage(lang) {
-  if (typeof window === "undefined") return;
-
-  try {
-    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
-  } catch {
-    // Ignore storage access errors
-  }
-
-  try {
-    const maxAge = 60 * 60 * 24 * 365;
-
-    document.cookie = `${LANGUAGE_STORAGE_KEY}=${encodeURIComponent(
-      lang
-    )}; path=/; max-age=${maxAge}; SameSite=Lax`;
-  } catch {
-    // Ignore cookie access errors
-  }
+function useScrolled() {
+  return useSyncExternalStore(
+    subscribeScroll,
+    () => window.scrollY > 8,
+    () => false
+  );
 }
+
+function Logo({ theme, className = "" }) {
+  return (
+    <>
+      <Image
+        src="/brand/uttara-sign-logo.webp"
+        alt="Uttara Sign – Professional Signage Solutions"
+        width={960}
+        height={343}
+        priority
+        className={`h-11 w-auto sm:h-12 ${theme === "dark" ? "hidden" : "block"} ${className}`}
+      />
+      <Image
+        src="/brand/uttara-sign-logo-white.webp"
+        alt="Uttara Sign – Professional Signage Solutions"
+        width={960}
+        height={343}
+        priority
+        className={`h-11 w-auto sm:h-12 ${theme === "dark" ? "block" : "hidden"} ${className}`}
+      />
+    </>
+  );
+}
+
+function LanguageSwitch({ language, label }) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex items-center rounded-full border border-[var(--border)] p-0.5"
+    >
+      {LANGUAGES.map((lang) => (
+        <button
+          key={lang}
+          type="button"
+          lang={lang === "EN" ? "en" : "bn"}
+          onClick={() => setLanguage(lang)}
+          aria-pressed={language === lang}
+          className={`h-8 cursor-pointer rounded-full px-3 text-xs font-bold transition-colors duration-200 ${
+            language === lang
+              ? "bg-[#1D1D1D] text-white dark:bg-white dark:text-[#1D1D1D]"
+              : "text-[var(--muted)] hover:text-[var(--foreground)]"
+          }`}
+        >
+          {lang}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const linkBase =
+  "relative rounded-md px-3 py-2 text-[15px] font-semibold transition-colors duration-200 hover:text-[#E63946]";
 
 export default function Navbar() {
   const pathname = usePathname();
+  const language = useLanguage();
+  const theme = useTheme();
+  const scrolled = useScrolled();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
-  const [hamburgerHovered, setHamburgerHovered] = useState(false);
-  const [theme, setTheme] = useState("light");
-  const [language, setLanguage] = useState("EN");
-
-  // Initialize saved theme and language
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("uttara-theme");
-
-    const initialTheme =
-      savedTheme ||
-      (window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light");
-
-    setTheme(initialTheme);
-
-    document.documentElement.classList.toggle(
-      "dark",
-      initialTheme === "dark"
-    );
-
-    const savedLang = readSavedLanguage();
-    const resolvedLang = savedLang || "EN";
-
-    setLanguage(resolvedLang);
-    persistLanguage(resolvedLang);
-
-    window.dispatchEvent(
-      new CustomEvent("uttara-language-change", {
-        detail: resolvedLang,
-      })
-    );
-
-    const handleExternalLangChange = (event) => {
-      const nextLang = event?.detail;
-
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLanguage(nextLang);
-        persistLanguage(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === LANGUAGE_STORAGE_KEY &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLanguage(event.newValue);
-
-        window.dispatchEvent(
-          new CustomEvent("uttara-language-change", {
-            detail: event.newValue,
-          })
-        );
-      }
-    };
-
-    window.addEventListener(
-      "uttara-language-change",
-      handleExternalLangChange
-    );
-
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener(
-        "uttara-language-change",
-        handleExternalLangChange
-      );
-
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
+  const closeTimer = useRef(null);
 
   const t = content[language] || content.EN;
 
-  // Toggle global theme
-  const toggleTheme = () => {
-    const newTheme = theme === "dark" ? "light" : "dark";
+  const isActive = (href) =>
+    href === "/" ? pathname === "/" : pathname?.startsWith(href);
+  const servicesActive = pathname?.startsWith("/services");
 
-    setTheme(newTheme);
-
-    document.documentElement.classList.toggle(
-      "dark",
-      newTheme === "dark"
-    );
-
-    localStorage.setItem("uttara-theme", newTheme);
-  };
-
-  const closeMobileMenu = () => {
+  // Close menus on route change and lock body scroll while the mobile menu is open.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
     setMobileOpen(false);
+    setServicesOpen(false);
     setMobileServicesOpen(false);
-    setHamburgerHovered(false);
+  }
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen]);
+
+  const openServices = () => {
+    clearTimeout(closeTimer.current);
+    setServicesOpen(true);
+  };
+  const closeServicesSoon = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setServicesOpen(false), 120);
   };
 
-  const handleGoHome = (e) => {
-    closeMobileMenu();
-
-    if (pathname === "/") {
-      e.preventDefault();
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  const handleLanguageChange = (lang) => {
-    setLanguage(lang);
-    persistLanguage(lang);
-
-    window.dispatchEvent(
-      new CustomEvent("uttara-language-change", {
-        detail: lang,
-      })
-    );
-  };
+  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
   return (
-    <header className="fixed left-0 top-0 z-50 w-full cursor-default">
-      <div
-        className="border-b backdrop-blur-xl"
-        style={{
-          background: "var(--nav-bg)",
-          borderColor: "var(--border)",
-        }}
-      >
-        <nav className="mx-auto flex h-[82px] max-w-[1440px] items-center justify-between px-4 sm:px-6 md:px-8 xl:px-12">
-          {/* Logo */}
-          <Link
-            href="/"
-            aria-label="Go to homepage"
-            onClick={handleGoHome}
-            className="flex shrink-0 cursor-pointer items-center rounded-lg px-2 py-1.5 transition-all duration-300 ease-out hover:scale-[1.02] hover:bg-[#E63946]/10 active:scale-[0.98]"
+    <>
+      <header className="fixed inset-x-0 top-0 z-50">
+        <div
+          className={`border-b backdrop-blur-xl transition-shadow duration-300 ${
+            scrolled || mobileOpen ? "shadow-[0_8px_30px_rgba(0,0,0,0.06)]" : ""
+          }`}
+          style={{ background: "var(--nav-bg)", borderColor: "var(--border)" }}
+        >
+          <nav
+            aria-label="Main"
+            className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[82px] lg:px-8 xl:px-12"
           >
-            <Image
-              src={
-                theme === "dark"
-                  ? "/uttara-sign-logo-dark-hd.webp"
-                  : "/uttara-sign-logo-light-hd.webp"
-              }
-              alt="Uttara Sign"
-              width={141}
-              height={38}
-              priority
-              className="h-auto w-[124px] object-contain sm:w-[141px]"
-            />
-          </Link>
-
-          {/* Desktop Navigation */}
-          <div className="hidden items-center gap-2 lg:flex xl:gap-4">
+            {/* Logo */}
             <Link
               href="/"
-              onClick={handleGoHome}
-              className="cursor-pointer rounded-lg px-3.5 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#E63946]/10 hover:text-[#E63946]"
-              style={{ color: "var(--foreground)" }}
+              aria-label={t.homeAria}
+              className="flex shrink-0 items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E63946]"
             >
-              {t.home}
+              <Logo theme={theme} />
             </Link>
 
-            {/* Services Dropdown */}
-            <div
-              className="relative"
-              onMouseEnter={() => setServicesOpen(true)}
-              onMouseLeave={() => setServicesOpen(false)}
-            >
-              <button
-                type="button"
-                onClick={() => setServicesOpen((prev) => !prev)}
-                className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#E63946]/10 hover:text-[#E63946]"
-                style={{ color: "var(--foreground)" }}
-                aria-expanded={servicesOpen}
-              >
-                <span>{t.services}</span>
-
-                <ChevronDown
-                  size={15}
-                  className={`transition-transform duration-300 ease-out ${
-                    servicesOpen ? "rotate-180 text-[#E63946]" : ""
-                  }`}
-                />
-              </button>
-
-              <AnimatePresence>
-                {servicesOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                    transition={{
-                      duration: 0.2,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="absolute left-1/2 top-full w-[310px] -translate-x-1/2 pt-2.5"
-                  >
-                    <div
-                      className="rounded-xl border p-2.5 shadow-2xl"
-                      style={{
-                        background: "var(--background)",
-                        borderColor: "var(--border)",
-                      }}
-                    >
-                      <div
-                        className="mb-1.5 flex items-center justify-between border-b px-3 py-2"
-                        style={{ borderColor: "var(--border)" }}
-                      >
-                        <span
-                          className="text-xs font-bold uppercase tracking-widest"
-                          style={{ color: "var(--muted)" }}
-                        >
-                          {t.ourServices}
-                        </span>
-
-                        <Link
-                          href="/services"
-                          onClick={() => setServicesOpen(false)}
-                          className="inline-flex cursor-pointer items-center gap-0.5 rounded-md px-2 py-1 text-xs font-semibold text-[#E63946] transition-all duration-200 hover:translate-x-0.5 hover:bg-[#E63946]/10"
-                        >
-                          <span>{t.viewAll}</span>
-                          <ArrowUpRight size={13} />
-                        </Link>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-0.5">
-                        {t.servicesList.map((service) => (
-                          <Link
-                            key={service.slug}
-                            href={`/services/${service.slug}`}
-                            onClick={() => setServicesOpen(false)}
-                            className="group flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm transition-all duration-200 hover:translate-x-1 hover:bg-[#E63946]/10 hover:text-[#E63946]"
-                            style={{ color: "var(--foreground)" }}
-                          >
-                            <span>{service.name}</span>
-
-                            <ArrowUpRight
-                              size={14}
-                              className="-translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
-                            />
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Other Navigation Links */}
-            {t.navigation.slice(1).map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="cursor-pointer rounded-lg px-3.5 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#E63946]/10 hover:text-[#E63946]"
-                style={{ color: "var(--foreground)" }}
-              >
-                {item.name}
-              </Link>
-            ))}
-
-            {/* FAQ */}
-            <Link
-              href="/faq"
-              className="cursor-pointer rounded-lg px-3.5 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#E63946]/10 hover:text-[#E63946]"
-              style={{ color: "var(--foreground)" }}
-            >
-              {t.faq}
-            </Link>
-          </div>
-
-          {/* Right Actions */}
-          <div className="hidden items-center gap-3 lg:flex xl:gap-4">
-            {/* Language */}
-            <div className="join">
-              {["EN", "বাংলা"].map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  onClick={() => handleLanguageChange(lang)}
-                  className={`btn btn-sm join-item cursor-pointer border transition-all duration-200 hover:-translate-y-[1px] active:scale-95 ${
-                    language === lang
-                      ? "border-[#E63946] bg-[#E63946] text-white hover:bg-[#E63946]/90"
-                      : "border-[var(--border)] bg-transparent text-[var(--foreground)] hover:bg-[#E63946]/10"
-                  }`}
-                  aria-pressed={language === lang}
+            {/* Desktop navigation */}
+            <ul className="hidden items-center gap-0.5 lg:flex xl:gap-2">
+              <li>
+                <Link
+                  href="/"
+                  aria-current={isActive("/") ? "page" : undefined}
+                  className={`${linkBase} ${isActive("/") ? "text-[#E63946]" : "text-[var(--foreground)]"}`}
                 >
-                  {lang}
-                </button>
-              ))}
-            </div>
+                  {t.navigation[0].name}
+                </Link>
+              </li>
 
-            {/* Theme Toggle */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={t.toggleTheme}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 hover:-translate-y-[1px] hover:scale-105 hover:border-[#E63946] hover:bg-[#E63946]/10 hover:text-[#E63946] active:scale-95"
-              style={{
-                borderColor: "var(--border)",
-                color: "var(--foreground)",
-              }}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={theme}
-                  initial={{ opacity: 0, rotate: -60, scale: 0.5 }}
-                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: 60, scale: 0.5 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-                </motion.span>
-              </AnimatePresence>
-            </button>
-
-            {/* WhatsApp */}
-            <a
-              href="https://wa.me/8801781681828"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t.whatsappAria}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 hover:-translate-y-[1px] hover:scale-105 hover:border-[#25D366] hover:bg-[#E63946]/10 hover:text-[#25D366] active:scale-95"
-              style={{
-                borderColor: "var(--border)",
-                color: "var(--foreground)",
-              }}
-            >
-              <MessageCircle size={19} />
-            </a>
-
-            {/* Quote CTA */}
-            <Link
-              href="/get-a-quote"
-              className="group flex cursor-pointer items-center gap-2 rounded-md bg-[#E63946] px-5 py-3 text-sm font-semibold text-white transition-all duration-300 ease-out hover:-translate-y-[1px] hover:bg-[#c92e3a] hover:shadow-lg hover:shadow-[#E63946]/20 active:scale-[0.98]"
-            >
-              <span>{t.getQuote}</span>
-
-              <ArrowUpRight
-                size={16}
-                className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              />
-            </Link>
-          </div>
-
-          {/* Mobile & Tablet Actions */}
-          <div className="flex items-center gap-2 lg:hidden">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={t.toggleMobileTheme}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 hover:border-[#E63946] hover:bg-[#E63946]/10 hover:text-[#E63946] active:scale-95"
-              style={{
-                borderColor: "var(--border)",
-                color: "var(--foreground)",
-              }}
-            >
-              {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
-            </button>
-
-            {/* Hamburger Button */}
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              onMouseEnter={() => setHamburgerHovered(true)}
-              onMouseLeave={() => setHamburgerHovered(false)}
-              aria-label={t.toggleMobileMenu}
-              aria-expanded={mobileOpen}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 hover:border-[#E63946] hover:bg-[#E63946]/10 hover:text-[#E63946] active:scale-95"
-              style={{
-                borderColor: "var(--border)",
-                color: "var(--foreground)",
-              }}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                {mobileOpen ? (
-                  <motion.span
-                    key="close"
-                    initial={{ opacity: 0, rotate: -90, scale: 0.7 }}
-                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                    exit={{ opacity: 0, rotate: 90, scale: 0.7 }}
-                    transition={{ duration: 0.18 }}
-                  >
-                    <X size={22} />
-                  </motion.span>
-                ) : hamburgerHovered ? (
-                  <motion.span
-                    key="hover-arrow"
-                    initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
-                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                    exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
-                    transition={{ duration: 0.18 }}
-                  >
-                    <ArrowUpRight size={22} />
-                  </motion.span>
-                ) : (
-                  <motion.span
-                    key="menu"
-                    initial={{ opacity: 0, scale: 0.7 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.7 }}
-                    transition={{ duration: 0.18 }}
-                  >
-                    <Menu size={22} />
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </button>
-          </div>
-        </nav>
-      </div>
-
-      {/* Mobile & Tablet Dropdown Navigation */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{
-              duration: 0.28,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="overflow-hidden border-b shadow-xl lg:hidden"
-            style={{
-              background: "var(--background)",
-              borderColor: "var(--border)",
-            }}
-          >
-            <div className="max-h-[calc(100vh-82px)] space-y-1 overflow-y-auto px-4 py-4 sm:px-6">
-              <Link
-                href="/"
-                onClick={handleGoHome}
-                className="block cursor-pointer rounded-lg px-4 py-3 text-sm font-semibold transition-all duration-200 hover:translate-x-1 hover:bg-[#E63946]/10 hover:text-[#E63946]"
-                style={{ color: "var(--foreground)" }}
-              >
-                {t.home}
-              </Link>
-
-              {/* Mobile Services Dropdown */}
-              <div
-                onMouseEnter={() => setMobileServicesOpen(true)}
-                onMouseLeave={() => setMobileServicesOpen(false)}
+              <li
+                className="relative"
+                onMouseEnter={openServices}
+                onMouseLeave={closeServicesSoon}
               >
                 <button
                   type="button"
-                  onClick={() => setMobileServicesOpen((prev) => !prev)}
-                  aria-expanded={mobileServicesOpen}
-                  className="flex w-full cursor-pointer items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold transition-all duration-200 hover:bg-[#E63946]/10 hover:text-[#E63946]"
-                  style={{ color: "var(--foreground)" }}
+                  onClick={() => setServicesOpen((prev) => !prev)}
+                  aria-expanded={servicesOpen}
+                  aria-haspopup="true"
+                  className={`${linkBase} flex cursor-pointer items-center gap-1 ${
+                    servicesActive ? "text-[#E63946]" : "text-[var(--foreground)]"
+                  }`}
                 >
-                  <span>{t.services}</span>
-
+                  {t.services}
                   <ChevronDown
-                    size={17}
-                    className={`transition-transform duration-300 ease-out ${
-                      mobileServicesOpen
-                        ? "rotate-180 text-[#E63946]"
-                        : ""
-                    }`}
+                    size={15}
+                    className={`transition-transform duration-300 ${servicesOpen ? "rotate-180" : ""}`}
                   />
                 </button>
 
                 <AnimatePresence>
-                  {mobileServicesOpen && (
+                  {servicesOpen && (
                     <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{
-                        duration: 0.24,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="overflow-hidden"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 4 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute left-1/2 top-full w-[560px] -translate-x-1/2 pt-3"
                     >
                       <div
-                        className="mt-1 space-y-0.5 rounded-xl border p-2 sm:ml-3"
-                        style={{
-                          background: "var(--nav-bg)",
-                          borderColor: "var(--border)",
-                        }}
+                        className="rounded-2xl border p-3 shadow-2xl shadow-black/10"
+                        style={{ background: "var(--background)", borderColor: "var(--border)" }}
                       >
+                        <p className="px-3 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--muted)]">
+                          {t.ourServices}
+                        </p>
+                        <ul className="grid grid-cols-2 gap-0.5">
+                          {t.servicesList.map((service) => {
+                            const href = `/services/${service.slug}`;
+                            const active = pathname === href;
+                            return (
+                              <li key={service.slug}>
+                                <Link
+                                  href={href}
+                                  onClick={() => setServicesOpen(false)}
+                                  aria-current={active ? "page" : undefined}
+                                  className={`group flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-[#E63946]/8 hover:text-[#E63946] ${
+                                    active ? "bg-[#E63946]/8 text-[#E63946]" : "text-[var(--foreground)]"
+                                  }`}
+                                >
+                                  {service.name}
+                                  <ArrowUpRight
+                                    size={14}
+                                    className="opacity-0 transition-opacity group-hover:opacity-100"
+                                  />
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
                         <Link
                           href="/services"
-                          onClick={closeMobileMenu}
-                          className="flex cursor-pointer items-center justify-between rounded-lg px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-[#E63946] transition-all duration-200 hover:bg-[#E63946]/10"
+                          onClick={() => setServicesOpen(false)}
+                          className="mt-2 flex items-center justify-between rounded-xl bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:text-[#E63946]"
                         >
-                          <span>{t.allServices}</span>
-                          <ArrowUpRight size={14} />
+                          {t.viewAll}
+                          <ArrowUpRight size={16} />
                         </Link>
-
-                        {t.servicesList.map((service) => (
-                          <Link
-                            key={service.slug}
-                            href={`/services/${service.slug}`}
-                            onClick={closeMobileMenu}
-                            className="group flex cursor-pointer items-center justify-between rounded-lg px-3.5 py-2.5 text-sm transition-all duration-200 hover:translate-x-1 hover:bg-[#E63946]/10 hover:text-[#E63946]"
-                            style={{ color: "var(--foreground)" }}
-                          >
-                            <span>{service.name}</span>
-
-                            <ArrowUpRight
-                              size={14}
-                              className="opacity-60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
-                            />
-                          </Link>
-                        ))}
                       </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </li>
 
-              {/* Other Mobile Navigation Links */}
               {t.navigation.slice(1).map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={closeMobileMenu}
-                  className="block cursor-pointer rounded-lg px-4 py-3 text-sm font-semibold transition-all duration-200 hover:translate-x-1 hover:bg-[#E63946]/10 hover:text-[#E63946]"
-                  style={{ color: "var(--foreground)" }}
-                >
-                  {item.name}
-                </Link>
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className={`${linkBase} ${
+                      isActive(item.href) ? "text-[#E63946]" : "text-[var(--foreground)]"
+                    }`}
+                  >
+                    {item.name}
+                  </Link>
+                </li>
               ))}
+            </ul>
 
-              {/* Mobile FAQ */}
-              <Link
-                href="/faq"
-                onClick={closeMobileMenu}
-                className="block cursor-pointer rounded-lg px-4 py-3 text-sm font-semibold transition-all duration-200 hover:translate-x-1 hover:bg-[#E63946]/10 hover:text-[#E63946]"
-                style={{ color: "var(--foreground)" }}
+            {/* Desktop actions */}
+            <div className="hidden items-center gap-2 lg:flex xl:gap-3">
+              <LanguageSwitch language={language} label={t.language} />
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={t.toggleTheme}
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] text-[var(--foreground)] transition-colors hover:border-[#E63946] hover:text-[#E63946]"
               >
-                {t.faq}
-              </Link>
+                {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
 
-              <div
-                className="my-3 border-t"
-                style={{ borderColor: "var(--border)" }}
-              />
+              <a
+                href={site.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.whatsappAria}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-105"
+              >
+                <WhatsAppIcon size={20} />
+              </a>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
-                {/* Mobile Language */}
-                <div className="join">
-                  {["EN", "বাংলা"].map((lang) => (
-                    <button
-                      key={lang}
-                      type="button"
-                      onClick={() => handleLanguageChange(lang)}
-                      className={`btn btn-sm join-item cursor-pointer border transition-all duration-200 hover:-translate-y-[1px] active:scale-95 ${
-                        language === lang
-                          ? "border-[#E63946] bg-[#E63946] text-white hover:bg-[#E63946]/90"
-                          : "border-[var(--border)] bg-transparent text-[var(--foreground)] hover:bg-[#E63946]/10"
-                      }`}
-                      aria-pressed={language === lang}
-                    >
-                      {lang}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Mobile WhatsApp */}
-                <a
-                  href="https://wa.me/8801781681828"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#25D366] transition-all duration-200 hover:translate-x-0.5 hover:bg-[#E63946]/10"
-                >
-                  <MessageCircle size={18} />
-                  <span>{t.whatsapp}</span>
-                </a>
-              </div>
-
-              {/* Mobile Quote CTA */}
               <Link
                 href="/get-a-quote"
-                onClick={closeMobileMenu}
-                className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#E63946] px-5 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#c92e3a] active:scale-[0.98]"
+                className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-[#E63946] px-5 text-sm font-semibold text-white shadow-lg shadow-[#E63946]/20 transition-all hover:-translate-y-0.5 hover:bg-[#c92e3a]"
               >
-                <span>{t.getQuote}</span>
-                <ArrowUpRight size={17} />
+                {t.getQuote}
+                <ArrowUpRight size={16} />
               </Link>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
+
+            {/* Mobile actions */}
+            <div className="flex items-center gap-2 lg:hidden">
+              <Link
+                href="/get-a-quote"
+                className="hidden h-10 items-center rounded-lg bg-[#E63946] px-4 text-sm font-semibold text-white sm:inline-flex"
+              >
+                {t.getQuote}
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileOpen((prev) => !prev)}
+                aria-label={mobileOpen ? t.closeMenu : t.openMenu}
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-menu"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] text-[var(--foreground)]"
+              >
+                {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+              </button>
+            </div>
+          </nav>
+        </div>
+
+        {/* Mobile menu */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              id="mobile-menu"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden border-b shadow-xl lg:hidden"
+              style={{ background: "var(--background)", borderColor: "var(--border)" }}
+            >
+              <div className="max-h-[calc(100dvh-72px)] overflow-y-auto px-4 pb-6 pt-3 sm:px-6">
+                <ul className="space-y-0.5">
+                  <li>
+                    <Link
+                      href="/"
+                      aria-current={isActive("/") ? "page" : undefined}
+                      className={`block rounded-lg px-4 py-3 text-base font-semibold ${
+                        isActive("/") ? "bg-[#E63946]/8 text-[#E63946]" : "text-[var(--foreground)]"
+                      }`}
+                    >
+                      {t.navigation[0].name}
+                    </Link>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => setMobileServicesOpen((prev) => !prev)}
+                      aria-expanded={mobileServicesOpen}
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-4 py-3 text-base font-semibold ${
+                        servicesActive ? "text-[#E63946]" : "text-[var(--foreground)]"
+                      }`}
+                    >
+                      {t.services}
+                      <ChevronDown
+                        size={18}
+                        className={`transition-transform duration-300 ${mobileServicesOpen ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {mobileServicesOpen && (
+                        <motion.ul
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.22 }}
+                          className="ml-4 overflow-hidden border-l border-[var(--border)] pl-2"
+                        >
+                          {t.servicesList.map((service) => (
+                            <li key={service.slug}>
+                              <Link
+                                href={`/services/${service.slug}`}
+                                className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--foreground)] hover:text-[#E63946]"
+                              >
+                                {service.name}
+                              </Link>
+                            </li>
+                          ))}
+                          <li>
+                            <Link
+                              href="/services"
+                              className="block rounded-lg px-3 py-2.5 text-sm font-bold text-[#E63946]"
+                            >
+                              {t.viewAll}
+                            </Link>
+                          </li>
+                        </motion.ul>
+                      )}
+                    </AnimatePresence>
+                  </li>
+                  {[...t.navigation.slice(1), ...t.more].map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={isActive(item.href) ? "page" : undefined}
+                        className={`block rounded-lg px-4 py-3 text-base font-semibold ${
+                          isActive(item.href)
+                            ? "bg-[#E63946]/8 text-[#E63946]"
+                            : "text-[var(--foreground)]"
+                        }`}
+                      >
+                        {item.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] px-2 pt-4">
+                  <LanguageSwitch language={language} label={t.language} />
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    aria-label={t.toggleTheme}
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] text-[var(--foreground)]"
+                  >
+                    {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+                  </button>
+                </div>
+
+                <Link
+                  href="/get-a-quote"
+                  className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#E63946] text-sm font-semibold text-white"
+                >
+                  {t.getQuote}
+                  <ArrowUpRight size={17} />
+                </Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      {/* Mobile sticky action bar (brief: WhatsApp + Get a Quote always reachable) */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t lg:hidden"
+        style={{
+          background: "var(--background)",
+          borderColor: "var(--border)",
+          paddingBottom: "env(safe-area-inset-bottom)",
+        }}
+      >
+        <a
+          href={`tel:${site.phoneIntl}`}
+          className="flex h-14 items-center justify-center gap-2 text-sm font-semibold text-[var(--foreground)]"
+        >
+          <Phone size={18} />
+          {t.call}
+        </a>
+        <a
+          href={site.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-14 items-center justify-center gap-2 border-x border-[var(--border)] text-sm font-semibold text-[#1a9e4b] dark:text-[#25D366]"
+        >
+          <WhatsAppIcon size={18} />
+          {t.whatsapp}
+        </a>
+        <Link
+          href="/get-a-quote"
+          className="flex h-14 items-center justify-center gap-1.5 bg-[#E63946] text-sm font-semibold text-white"
+        >
+          {t.getQuote}
+        </Link>
+      </div>
+    </>
   );
 }

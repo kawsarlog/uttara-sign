@@ -1,11 +1,10 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Images } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const galleryImages = [
   "https://i.etsystatic.com/37674506/r/il/24e828/7759416991/il_fullxfull.7759416991_bg73.jpg",
@@ -106,27 +105,8 @@ const content = {
 };
 
 export default function AcrylicSignageGallery() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-
-      if (savedLang === "EN" || savedLang === "বাংলা") {
-        setLang(savedLang);
-      }
-    };
-
-    updateLanguage();
-
-    window.addEventListener("uttara-language-change", updateLanguage);
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", updateLanguage);
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 

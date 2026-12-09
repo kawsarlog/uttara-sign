@@ -1,4 +1,3 @@
-
 import OfficeReceptionSignsHero from "@/components/ServiceDetails/OfficeReceptionSigns/OfficeReceptionSignsHero";
 import OfficeReceptionSignsOverview from "@/components/ServiceDetails/OfficeReceptionSigns/OfficeReceptionSignsOverview";
 import OfficeReceptionSignsTypes from "@/components/ServiceDetails/OfficeReceptionSigns/OfficeReceptionSignsTypes";
@@ -8,10 +7,13 @@ import OfficeReceptionSignsProcess from "@/components/ServiceDetails/OfficeRecep
 import OfficeReceptionSignsGallery from "@/components/ServiceDetails/OfficeReceptionSigns/OfficeReceptionSignsGallery";
 import OfficeReceptionSignsFAQ from "@/components/ServiceDetails/OfficeReceptionSigns/OfficeReceptionSignsFAQ";
 import OfficeReceptionSignsCTA from "@/components/ServiceDetails/OfficeReceptionSigns/OfficeReceptionSignsCTA";
+import { serviceMetadata } from "@/lib/site";
+
+export const metadata = serviceMetadata("office-reception-signs");
 
 export default function OfficeReceptionSignsPage() {
   return (
-    <main>
+    <>
       <OfficeReceptionSignsHero />
       <OfficeReceptionSignsOverview />
       <OfficeReceptionSignsTypes />
@@ -21,6 +23,6 @@ export default function OfficeReceptionSignsPage() {
       <OfficeReceptionSignsGallery />
       <OfficeReceptionSignsFAQ />
       <OfficeReceptionSignsCTA />
-    </main>
+    </>
   );
 }

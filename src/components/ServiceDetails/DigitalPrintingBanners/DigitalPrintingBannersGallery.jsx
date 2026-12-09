@@ -4,8 +4,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Images, Maximize2 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -102,25 +102,9 @@ const content = {
 const categoryValues = ["All", "Banners", "Posters", "Graphics"];
 
 export default function DigitalPrintingBannersGallery() {
-  const [language, setLanguage] = useState("EN");
+  const language = useLanguage();
   const [activeCategory, setActiveCategory] = useState("All");
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      setLanguage(savedLanguage === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener("uttara-language-change", updateLanguage);
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", updateLanguage);
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[language];
 
@@ -133,10 +117,6 @@ export default function DigitalPrintingBannersGallery() {
   }, [activeCategory, t.images]);
 
   const [selectedImage, setSelectedImage] = useState(null);
-
-  useEffect(() => {
-    setSelectedImage(null);
-  }, [activeCategory, language]);
 
   return (
     <section className="relative overflow-hidden bg-[var(--surface)] py-20 sm:py-24 lg:py-28">
@@ -183,7 +163,7 @@ export default function DigitalPrintingBannersGallery() {
             return (
               <button
                 key={category}
-                onClick={() => setActiveCategory(category)}
+                onClick={() => (setActiveCategory(category), setSelectedImage(null))}
                 className={`rounded-full border px-5 py-2.5 text-xs font-semibold transition-all duration-300 ${
                   isActive
                     ? "border-[var(--brand)] bg-[var(--brand)] text-white"
@@ -276,7 +256,7 @@ export default function DigitalPrintingBannersGallery() {
                   ×
                 </button>
 
-                <img
+                <img loading="lazy" decoding="async"
                   src={selectedImage.image}
                   alt={selectedImage.title}
                   className="max-h-[75vh] w-full object-contain"

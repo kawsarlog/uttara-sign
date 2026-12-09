@@ -1,11 +1,11 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Minus, MessageCircle, ArrowUpRight } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -118,25 +118,9 @@ const content = {
 };
 
 export default function ChannelLetterFAQ() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      setLang(saved === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener("uttara-language-change", updateLanguage);
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", updateLanguage);
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[lang];
 

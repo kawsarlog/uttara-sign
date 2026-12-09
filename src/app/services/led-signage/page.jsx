@@ -1,4 +1,3 @@
-
 import LEDSignageHero from "@/components/ServiceDetails/LEDSignage/LEDSignageHero";
 import LEDSignageOverview from "@/components/ServiceDetails/LEDSignage/LEDSignageOverview";
 import LEDSignageTypes from "@/components/ServiceDetails/LEDSignage/LEDSignageTypes";
@@ -8,10 +7,13 @@ import LEDSignageProcess from "@/components/ServiceDetails/LEDSignage/LEDSignage
 import LEDSignageGallery from "@/components/ServiceDetails/LEDSignage/LEDSignageGallery";
 import LEDSignageFAQ from "@/components/ServiceDetails/LEDSignage/LEDSignageFAQ";
 import LEDSignageCTA from "@/components/ServiceDetails/LEDSignage/LEDSignageCTA";
+import { serviceMetadata } from "@/lib/site";
+
+export const metadata = serviceMetadata("led-signage");
 
 export default function LEDSignagePage() {
   return (
-    <main>
+    <>
       <LEDSignageHero />
       <LEDSignageOverview />
       <LEDSignageTypes />
@@ -21,6 +23,6 @@ export default function LEDSignagePage() {
       <LEDSignageGallery />
       <LEDSignageFAQ />
       <LEDSignageCTA />
-    </main>
+    </>
   );
 }

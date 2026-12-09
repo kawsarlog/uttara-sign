@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Check } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 const FALLBACK_IMAGE = "/images/services/services-hero.jpg";
 
 const content = {
@@ -45,7 +45,7 @@ const content = {
           "Custom lighting concepts",
           "Different sizes and finishes",
         ],
-        href: "/services/led-illuminated-signs",
+        href: "/services/led-signage",
       },
       {
         number: "03",
@@ -59,7 +59,7 @@ const content = {
           "Large-format print solutions",
           "Business branding materials",
         ],
-        href: "/services/digital-printing",
+        href: "/services/digital-printing-banners",
       },
     ],
   },
@@ -98,7 +98,7 @@ const content = {
           "কাস্টম লাইটিং কনসেপ্ট",
           "বিভিন্ন সাইজ ও ফিনিশিংয়ের সুবিধা",
         ],
-        href: "/services/led-illuminated-signs",
+        href: "/services/led-signage",
       },
       {
         number: "০৩",
@@ -112,7 +112,7 @@ const content = {
           "লার্জ-ফরম্যাট প্রিন্ট সলিউশন",
           "সম্পূর্ণ বিজনেস ব্র্যান্ডিং ম্যাটেরিয়াল",
         ],
-        href: "/services/digital-printing",
+        href: "/services/digital-printing-banners",
       },
     ],
   },
@@ -124,11 +124,8 @@ const fadeUp = {
 };
 
 function FeaturedServiceImage({ src, alt }) {
-  const [imgSrc, setImgSrc] = useState(src);
-
-  useEffect(() => {
-    setImgSrc(src);
-  }, [src]);
+  const [failedSrc, setFailedSrc] = useState(null);
+  const imgSrc = failedSrc === src ? FALLBACK_IMAGE : src;
 
   return (
     <Image
@@ -137,9 +134,7 @@ function FeaturedServiceImage({ src, alt }) {
       fill
       sizes="(max-width: 1024px) 100vw, 50vw"
       onError={() => {
-        if (imgSrc !== FALLBACK_IMAGE) {
-          setImgSrc(FALLBACK_IMAGE);
-        }
+        setFailedSrc(src);
       }}
       className="object-cover transition-transform duration-700 group-hover:scale-105"
     />
@@ -147,38 +142,8 @@ function FeaturedServiceImage({ src, alt }) {
 }
 
 export default function FeaturedServices() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
 
-  useEffect(() => {
-    const savedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === LANGUAGE_STORAGE_KEY &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 

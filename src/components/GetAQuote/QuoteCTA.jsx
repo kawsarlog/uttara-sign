@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -11,8 +10,8 @@ import {
   MoveUpRight,
   Users,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -39,48 +38,8 @@ const content = {
 };
 
 export default function QuoteCTA() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
 
-  useEffect(() => {
-    const savedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLanguageChange = (event) => {
-      const nextLang = event?.detail;
-
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === LANGUAGE_STORAGE_KEY &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
-    window.addEventListener(
-      "uttara-language-change",
-      handleLanguageChange
-    );
-
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener(
-        "uttara-language-change",
-        handleLanguageChange
-      );
-
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 
@@ -191,7 +150,7 @@ export default function QuoteCTA() {
               {/* Bottom Decoration */}
               <div className="mt-10 flex items-center justify-between border-t border-white/10 pt-6">
                 <span className="text-xs font-semibold tracking-wider text-white/40">
-                  LET'S TALK
+                  LET&apos;S TALK
                 </span>
 
                 <Link

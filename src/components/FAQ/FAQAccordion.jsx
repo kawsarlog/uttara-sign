@@ -8,8 +8,7 @@ import {
   MessageCircleQuestion,
   Search,
 } from "lucide-react";
-
-const LANGUAGE_STORAGE_KEY = "uttara-language";
+import { useLanguage } from "@/lib/preferences";
 
 const faqData = [
   {
@@ -163,34 +162,11 @@ const content = {
 };
 
 export default function FAQAccordion() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
   const [activeCategory, setActiveCategory] = useState("all");
   const [openId, setOpenId] = useState(null);
 
   useEffect(() => {
-    const savedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLanguageChange = (event) => {
-      const nextLang = event?.detail;
-
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === LANGUAGE_STORAGE_KEY &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
     const handleCategoryChange = (event) => {
       const nextCategory = event?.detail;
 
@@ -205,25 +181,11 @@ export default function FAQAccordion() {
     };
 
     window.addEventListener(
-      "uttara-language-change",
-      handleLanguageChange
-    );
-
-    window.addEventListener("storage", handleStorageChange);
-
-    window.addEventListener(
       "uttara-faq-category-change",
       handleCategoryChange
     );
 
     return () => {
-      window.removeEventListener(
-        "uttara-language-change",
-        handleLanguageChange
-      );
-
-      window.removeEventListener("storage", handleStorageChange);
-
       window.removeEventListener(
         "uttara-faq-category-change",
         handleCategoryChange

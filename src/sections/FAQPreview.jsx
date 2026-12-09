@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import {
@@ -9,6 +9,8 @@ import {
   Plus,
   MessageCircle,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
+import { site } from "@/lib/site";
 
 const content = {
   EN: {
@@ -140,39 +142,9 @@ const content = {
 };
 
 export default function FAQPreview() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  useEffect(() => {
-    const savedLang = localStorage.getItem("uttara-language");
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === "uttara-language" &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 
@@ -247,7 +219,7 @@ export default function FAQPreview() {
                 </Link>
 
                 <a
-                  href="https://wa.me/8801781681828"
+                  href={site.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-md border px-5 py-3.5 text-sm font-semibold transition-colors hover:border-[#E63946] hover:text-[#E63946]"

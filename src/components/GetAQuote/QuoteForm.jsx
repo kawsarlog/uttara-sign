@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -16,8 +16,9 @@ import {
   Wallet,
   Clock3,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
+import { sendLeadViaWhatsApp } from "@/lib/whatsapp-lead";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -84,9 +85,9 @@ const content = {
     submit: "Submit Quote Request",
     submitting: "Please wait...",
     requiredNote: "Fields marked with * are required.",
-    successTitle: "Demo submission received!",
+    successTitle: "Almost done: send it on WhatsApp",
     successText:
-      "This is a frontend preview only. Your information has not been sent or saved. Backend integration is required to receive real quote requests.",
+      "WhatsApp has opened with your project details filled in. Press send and our team will reply with a quotation. If it did not open, call 01781681828.",
     errorText: "Please complete all required fields.",
     privacy:
       "Your project information will only be used to understand your requirements.",
@@ -157,9 +158,9 @@ const content = {
     submit: "কোটেশন রিকোয়েস্ট জমা দিন",
     submitting: "অপেক্ষা করুন...",
     requiredNote: "* চিহ্নিত তথ্যগুলো দেওয়া আবশ্যক।",
-    successTitle: "ডেমো সাবমিশন সম্পন্ন!",
+    successTitle: "প্রায় শেষ: হোয়াটসঅ্যাপে পাঠিয়ে দিন",
     successText:
-      "এটি শুধু frontend preview। আপনার তথ্য কোথাও পাঠানো বা সংরক্ষণ করা হয়নি। বাস্তব কোটেশন রিকোয়েস্ট গ্রহণের জন্য backend integration প্রয়োজন।",
+      "আপনার প্রজেক্টের তথ্যসহ হোয়াটসঅ্যাপ খুলেছে। সেন্ড চাপুন, আমাদের টিম কোটেশন নিয়ে যোগাযোগ করবে। না খুললে ০১৭৮১৬৮১৮২৮ নম্বরে কল করুন।",
     errorText: "অনুগ্রহ করে প্রয়োজনীয় তথ্যগুলো পূরণ করুন।",
     privacy:
       "আপনার প্রজেক্টের তথ্য শুধু আপনার প্রয়োজন বোঝার জন্য ব্যবহার করা হবে।",
@@ -197,42 +198,10 @@ function Field({ label, icon: Icon, children, required = false }) {
 }
 
 export default function QuoteForm() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
   const [form, setForm] = useState(initialForm);
   const [status, setStatus] = useState("");
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      setLang(savedLang === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      } else {
-        updateLanguage();
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (event.key === LANGUAGE_STORAGE_KEY) {
-        updateLanguage();
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 
@@ -253,7 +222,6 @@ export default function QuoteForm() {
     const requiredFields = [
       "name",
       "phone",
-      "email",
       "location",
       "service",
       "message",
@@ -268,7 +236,18 @@ export default function QuoteForm() {
       return;
     }
 
-    // Frontend demo only. Connect an API/backend before using in production.
+    sendLeadViaWhatsApp("New quote request (website)", [
+      ["Name", form.name],
+      ["Phone", form.phone],
+      ["Email", form.email],
+      ["Company", form.company],
+      ["Location", form.location],
+      ["Service", form.service],
+      ["Sign type", form.signType],
+      ["Budget", form.budget],
+      ["Timeline", form.timeline],
+      ["Details", form.message],
+    ]);
     setStatus("success");
   };
 
@@ -404,7 +383,7 @@ export default function QuoteForm() {
                   />
                 </Field>
 
-                <Field label={t.email} icon={Mail} required>
+                <Field label={t.email} icon={Mail}>
                   <input
                     type="email"
                     name="email"
@@ -413,7 +392,6 @@ export default function QuoteForm() {
                     placeholder={t.emailPlaceholder}
                     className={inputClass}
                     autoComplete="email"
-                    required
                   />
                 </Field>
 

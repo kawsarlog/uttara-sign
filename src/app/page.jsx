@@ -1,4 +1,3 @@
-
 import Hero from "@/sections/Hero";
 import Services from "@/sections/Services";
 import WhyUttaraSign from "@/sections/WhyUttaraSign";
@@ -7,9 +6,9 @@ import WorkingProcess from "@/sections/WorkingProcess";
 import ServiceArea from "@/sections/ServiceArea";
 import FAQPreview from "@/sections/FAQPreview";
 import QuoteSection from "@/sections/QuoteSection";
-import Footer from "@/components/Footer";
+import { pageMetadata, pages } from "@/lib/site";
 
-
+export const metadata = pageMetadata({ ...pages.home, absoluteTitle: true });
 
 export default function Home() {
   return (
@@ -22,8 +21,6 @@ export default function Home() {
       <ServiceArea />
       <FAQPreview />
       <QuoteSection />
-      <Footer />
-      
     </>
   );
 }

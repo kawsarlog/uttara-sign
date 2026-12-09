@@ -1,315 +1,219 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Check,
   ArrowRight,
-  Grid2X2,
-  ShieldCheck,
-  Award,
-  Building2,
+  ArrowUpRight,
+  Layers,
   MapPin,
+  Globe2,
 } from "lucide-react";
 
+import { useLanguage } from "@/lib/preferences";
+import { site } from "@/lib/site";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
+
+// Trust strip: only facts confirmed in the owner's brief (no invented figures).
 const content = {
   EN: {
-    headingTop: "Complete",
+    eyebrow: "Signs That Build Business",
+    headingTop: "Professional",
     headingHighlight: "Signage Solutions",
-    headingBottom: "in Dhaka",
+    headingBottom: "for Your Business",
     description:
-      "Design, manufacture and installation of all types of signage for businesses, offices, retail and events.",
+      "Design, fabrication and installation of 3D letters, LED, acrylic, stainless steel, ACP and shopfront signage for shops, offices and commercial spaces.",
     features: [
-      "Custom Design & Fabrication",
-      "Premium Materials",
-      "Professional Installation",
-      "Trusted in Dhaka",
+      "Custom design & fabrication",
+      "Site visits & installation in Dhaka",
+      "Quotations for projects nationwide",
     ],
-    primaryCta: "Get a Quotation",
-    secondaryCta: "View Our Work",
+    primaryCta: "Get a Quote",
+    secondaryCta: "Explore Services",
+    imageAlt:
+      "Illuminated Uttara Sign 3D letter sign on a dark storefront facade",
+    imageBadge: "3D · LED · Acrylic · Metal",
     stats: [
+      { icon: Layers, value: "9", label: "Signage service categories" },
+      { icon: MapPin, value: "Dhaka", label: "Site visits & installation" },
+      { icon: Globe2, value: "Nationwide", label: "Inquiries accepted" },
       {
-        icon: Award,
-        value: "10+",
-        label: "Years of Experience",
-      },
-      {
-        icon: ShieldCheck,
-        value: "500+",
-        label: "Projects Completed",
-      },
-      {
-        icon: Building2,
-        value: "100+",
-        label: "Business Clients",
-      },
-      {
-        icon: MapPin,
-        value: "Dhaka",
-        label: "& Nationwide Service",
+        icon: WhatsAppIcon,
+        value: site.phone,
+        label: "Call or WhatsApp",
+        href: site.whatsappUrl,
       },
     ],
   },
   বাংলা: {
-    headingTop: "ঢাকায় সম্পূর্ণ",
-    headingHighlight: "সাইনএজ সলিউশনস",
-    headingBottom: "",
+    eyebrow: "যে সাইনেজ ব্যবসা গড়ে তোলে",
+    headingTop: "আপনার ব্যবসার জন্য",
+    headingHighlight: "প্রফেশনাল সাইনেজ",
+    headingBottom: "সলিউশনস",
     description:
-      "ব্যবসা, অফিস, রিটেইল এবং ইভেন্টের জন্য সকল ধরনের সাইনেজের ডিজাইন, তৈরি ও ইনস্টলেশন।",
+      "দোকান, অফিস ও কমার্শিয়াল স্পেসের জন্য থ্রিডি লেটার, এলইডি, অ্যাক্রিলিক, স্টেইনলেস স্টিল, এসিপি ও শপফ্রন্ট সাইনেজের ডিজাইন, তৈরি ও ইনস্টলেশন।",
     features: [
       "কাস্টম ডিজাইন ও ফ্যাব্রিকেশন",
-      "প্রিমিয়াম ম্যাটেরিয়ালস",
-      "প্রফেশনাল ইনস্টলেশন",
-      "ঢাকায় বিশ্বস্ত সেবা",
+      "ঢাকায় সাইট ভিজিট ও ইনস্টলেশন",
+      "সারা দেশের প্রজেক্টের জন্য কোটেশন",
     ],
     primaryCta: "কোটেশন নিন",
-    secondaryCta: "আমাদের কাজ দেখুন",
+    secondaryCta: "সেবাসমূহ দেখুন",
+    imageAlt: "অন্ধকার স্টোরফ্রন্টে আলোকিত উত্তরা সাইন থ্রিডি লেটার সাইন",
+    imageBadge: "থ্রিডি · এলইডি · অ্যাক্রিলিক · মেটাল",
     stats: [
+      { icon: Layers, value: "৯", label: "ধরনের সাইনেজ সেবা" },
+      { icon: MapPin, value: "ঢাকা", label: "সাইট ভিজিট ও ইনস্টলেশন" },
+      { icon: Globe2, value: "সারা দেশ", label: "থেকে জিজ্ঞাসা গ্রহণ" },
       {
-        icon: Award,
-        value: "১০+",
-        label: "বছরের অভিজ্ঞতা",
-      },
-      {
-        icon: ShieldCheck,
-        value: "৫০০+",
-        label: "সম্পন্ন প্রজেক্ট",
-      },
-      {
-        icon: Building2,
-        value: "১০০+",
-        label: "বিজনেস ক্লায়েন্ট",
-      },
-      {
-        icon: MapPin,
-        value: "ঢাকা",
-        label: "ও দেশব্যাপী সেবা",
+        icon: WhatsAppIcon,
+        value: "০১৭৮১৬৮১৮২৮",
+        label: "কল বা হোয়াটসঅ্যাপ",
+        href: site.whatsappUrl,
       },
     ],
   },
 };
 
 export default function Hero() {
-  const [lang, setLang] = useState("EN");
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    const savedLang = localStorage.getItem("uttara-language");
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === "uttara-language" &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
-
-  useEffect(() => {
-    const htmlEl = document.documentElement;
-
-    const syncTheme = () => {
-      setIsDark(htmlEl.classList.contains("dark"));
-    };
-
-    syncTheme();
-
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(htmlEl, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
+  const lang = useLanguage();
   const t = content[lang] || content.EN;
-  const heroImage = isDark
-    ? "/uttara-hero-dark.webp"
-    : "/uttara-hero-light.webp";
 
   return (
     <div className="w-full">
-      {/* Main Hero Section */}
-      <section
-        className={`relative isolate flex min-h-[620px] items-center overflow-hidden transition-colors duration-300 lg:min-h-[calc(100svh-82px)] ${
-          isDark ? "bg-[#050b14]" : "bg-[#f8fafc]"
-        }`}
-      >
-        {/* Background Image */}
-        <img
-          src={heroImage}
-          alt={
-            isDark
-              ? "Uttara Sign Illuminated Signage"
-              : "Uttara Sign Daytime Signage"
-          }
-          className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[76%_center] transition-opacity duration-300 lg:object-right"
-        />
-
-        {/* Theme-Based Gradient Overlay */}
+      <section className="relative isolate overflow-hidden bg-[#111111] text-white">
+        {/* Soft brand glow */}
         <div
-          className={`pointer-events-none absolute inset-0 -z-10 transition-colors duration-300 ${
-            isDark
-              ? "bg-gradient-to-r from-[#050b14] via-[#050b14]/88 to-[#050b14]/35 lg:via-[#050b14]/72 lg:to-transparent"
-              : "bg-gradient-to-r from-[#f8fafc] via-[#f8fafc]/96 to-[#f8fafc]/80 lg:via-[#f8fafc]/10 lg:to-[#f8fafc]/1"
-          }`}
           aria-hidden="true"
+          className="pointer-events-none absolute -left-40 top-1/3 -z-10 h-[420px] w-[420px] rounded-full bg-[#E63946]/20 blur-[140px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:64px_64px]"
         />
 
-        <div className="mx-auto w-full max-w-[1440px] px-5 py-16 sm:px-8 md:px-10 md:py-20 xl:px-14">
-          <div className="max-w-[620px]">
-            <motion.div
-              key={lang}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {/* Heading */}
-              <h1
-                className={`text-4xl font-extrabold leading-[1.08] tracking-tight transition-colors duration-300 sm:text-6xl lg:text-[66px] ${
-                  isDark ? "text-white" : "text-[#0d1526]"
-                }`}
+        <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 pb-14 pt-12 sm:px-8 md:px-10 lg:min-h-[calc(100svh-82px-104px)] lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-16 xl:px-14">
+          {/* Copy */}
+          <motion.div
+            key={lang}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <p className="mb-5 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.24em] text-[#ff6b75]">
+              <span className="h-[2px] w-8 bg-[#E63946]" />
+              {t.eyebrow}
+            </p>
+
+            <h1 className="text-[40px] font-extrabold leading-[1.08] tracking-tight sm:text-[56px] lg:text-[52px] xl:text-[60px] 2xl:text-[68px]">
+              {t.headingTop}
+              <span className="block text-[#E63946]">{t.headingHighlight}</span>
+              <span className="block">{t.headingBottom}</span>
+            </h1>
+
+            <p className="mt-6 max-w-[540px] text-base leading-7 text-white/70 sm:text-lg sm:leading-8">
+              {t.description}
+            </p>
+
+            <ul className="mt-7 space-y-3">
+              {t.features.map((feature) => (
+                <li key={feature} className="flex items-center gap-3">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E63946]">
+                    <Check size={12} strokeWidth={3} />
+                  </span>
+                  <span className="text-sm font-medium text-white/90 sm:text-base">
+                    {feature}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/get-a-quote"
+                className="group inline-flex h-13 items-center justify-center gap-2 rounded-lg bg-[#E63946] px-7 text-sm font-semibold text-white shadow-lg shadow-[#E63946]/30 transition-all hover:-translate-y-0.5 hover:bg-[#c92e3a] sm:text-base"
               >
-                {t.headingTop}
-                <span className="block text-[#E63946]">{t.headingHighlight}</span>
-                {t.headingBottom}
-              </h1>
-
-              {/* Description */}
-              <p
-                className={`mt-5 max-w-[520px] text-base leading-7 transition-colors duration-300 sm:mt-6 sm:text-lg ${
-                  isDark ? "text-[#cbd5e1]" : "text-[#334155]"
-                }`}
+                {t.primaryCta}
+                <ArrowUpRight
+                  size={18}
+                  className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </Link>
+              <Link
+                href="/services"
+                className="group inline-flex h-13 items-center justify-center gap-2 rounded-lg border border-white/25 px-7 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white hover:text-[#111111] sm:text-base"
               >
-                {t.description}
-              </p>
+                {t.secondaryCta}
+                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </motion.div>
 
-              {/* Features */}
-              <div className="mt-6 space-y-3">
-                {t.features.map((feature, index) => (
-                  <motion.div
-                    key={feature}
-                    initial={{ opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{
-                      duration: 0.35,
-                      delay: 0.15 + index * 0.08,
-                    }}
-                    className="flex items-center gap-3"
-                  >
-                    <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#E63946] text-white">
-                      <Check size={12} strokeWidth={3} />
-                    </span>
-
-                    <span
-                      className={`text-sm font-medium transition-colors duration-300 sm:text-base ${
-                        isDark ? "text-[#e2e8f0]" : "text-[#1e293b]"
-                      }`}
-                    >
-                      {feature}
-                    </span>
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* CTA Buttons */}
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <Link
-                  href="/get-a-quote"
-                  className="group inline-flex h-12 min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-[#E63946] px-6 text-sm font-semibold text-white shadow-lg shadow-[#E63946]/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#c92e3a] active:scale-[0.98] sm:w-auto"
-                >
-                  <span>{t.primaryCta}</span>
-                  <ArrowRight
-                    size={18}
-                    className="transition-transform duration-200 group-hover:translate-x-1"
-                  />
-                </Link>
-
-                <Link
-                  href="/projects"
-                  className={`group inline-flex h-12 min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border bg-transparent px-6 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto ${
-                    isDark
-                      ? "border-white/60 text-white hover:border-white hover:bg-white/10"
-                      : "border-[#0d1526]/75 text-[#0d1526] hover:border-[#0d1526] hover:bg-[#0d1526]/5"
-                  }`}
-                >
-                  <span>{t.secondaryCta}</span>
-                  <Grid2X2
-                    size={17}
-                    className="transition-transform duration-200 group-hover:scale-105"
-                  />
-                </Link>
-              </div>
-            </motion.div>
-          </div>
+          {/* Visual */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="relative"
+          >
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 shadow-2xl shadow-black/50 sm:aspect-[16/11]">
+              <Image
+                src="/images/uttara-sign-storefront.webp"
+                alt={t.imageAlt}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 52vw"
+                className="object-cover object-[28%_center]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+            </div>
+            <div className="absolute -bottom-5 left-5 rounded-xl border border-white/10 bg-[#1D1D1D]/90 px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white/90 shadow-xl backdrop-blur sm:left-8">
+              {t.imageBadge}
+            </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Bottom Stats Strip (Matches Reference Screenshot) */}
-      <div
-        className="w-full border-b transition-colors duration-300"
-        style={{
-          background: "var(--background)",
-          borderColor: "var(--border)",
-        }}
-      >
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-5 py-7 sm:grid-cols-2 sm:px-8 md:px-10 lg:grid-cols-4 xl:px-14">
+      {/* Trust strip */}
+      <div className="border-b border-[var(--border)] bg-[var(--background)]">
+        <ul className="mx-auto grid max-w-[1440px] grid-cols-2 gap-x-4 gap-y-6 px-5 py-7 sm:px-8 md:px-10 lg:grid-cols-4 xl:px-14">
           {t.stats.map((stat) => {
-            const IconComponent = stat.icon;
-            return (
-              <div
-                key={stat.label}
-                className="flex items-center gap-4 rounded-xl p-2 transition-all duration-200 hover:bg-[#E63946]/5"
-              >
-                <div
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border"
-                  style={{
-                    borderColor: "var(--border)",
-                    color: "var(--foreground)",
-                  }}
-                >
-                  <IconComponent size={22} strokeWidth={2} />
-                </div>
-
-                <div>
-                  <div
-                    className="text-xl font-extrabold leading-tight sm:text-2xl"
-                    style={{ color: "var(--foreground)" }}
-                  >
+            const Icon = stat.icon;
+            const inner = (
+              <>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E63946]/10 text-[#E63946]">
+                  <Icon size={21} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-base font-extrabold leading-tight text-[var(--foreground)] sm:text-xl">
                     {stat.value}
-                  </div>
-                  <div
-                    className="text-xs font-medium sm:text-sm"
-                    style={{ color: "var(--muted)" }}
-                  >
+                  </span>
+                  <span className="block text-xs font-medium text-[var(--muted)] sm:text-sm">
                     {stat.label}
-                  </div>
-                </div>
-              </div>
+                  </span>
+                </span>
+              </>
+            );
+            return (
+              <li key={stat.label}>
+                {stat.href ? (
+                  <a
+                    href={stat.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 rounded-xl transition-colors hover:text-[#E63946]"
+                  >
+                    {inner}
+                  </a>
+                ) : (
+                  <div className="flex items-center gap-3">{inner}</div>
+                )}
+              </li>
             );
           })}
-        </div>
+        </ul>
       </div>
     </div>
   );

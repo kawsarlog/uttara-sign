@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -13,8 +13,9 @@ import {
   MessageSquareText,
   CheckCircle2,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
+import { sendLeadViaWhatsApp } from "@/lib/whatsapp-lead";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -45,7 +46,7 @@ const content = {
       "Tell us a little about your project, requirements, size, or ideas...",
     submit: "Send Your Inquiry",
     sending: "Sending...",
-    success: "Your message has been submitted successfully.",
+    success: "WhatsApp has opened with your message. Press send and we will reply shortly.",
     error: "Something went wrong. Please try again.",
     required: "Please fill in all required fields.",
     privacy: "Your information will only be used to respond to your inquiry.",
@@ -81,7 +82,7 @@ const content = {
       "আপনার প্রজেক্ট, প্রয়োজন, সাইজ অথবা আইডিয়া সম্পর্কে লিখুন...",
     submit: "ইনকোয়ারি পাঠান",
     sending: "পাঠানো হচ্ছে...",
-    success: "আপনার মেসেজ সফলভাবে জমা হয়েছে।",
+    success: "আপনার মেসেজসহ হোয়াটসঅ্যাপ খুলেছে। সেন্ড চাপুন, আমরা দ্রুত উত্তর দেব।",
     error: "কিছু সমস্যা হয়েছে। আবার চেষ্টা করুন।",
     required: "অনুগ্রহ করে প্রয়োজনীয় তথ্য পূরণ করুন।",
     privacy: "আপনার তথ্য শুধুমাত্র ইনকোয়ারির উত্তর দেওয়ার জন্য ব্যবহার করা হবে।",
@@ -97,7 +98,7 @@ const labelClass =
   "mb-2.5 block text-sm font-semibold text-[var(--foreground)]";
 
 export default function ContactForm() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
   const [status, setStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -109,38 +110,6 @@ export default function ContactForm() {
     details: "",
   });
 
-  useEffect(() => {
-    const savedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === LANGUAGE_STORAGE_KEY &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 
@@ -162,7 +131,7 @@ export default function ContactForm() {
 
     const { name, phone, email, service, details } = formData;
 
-    if (!name.trim() || !phone.trim() || !email.trim() || !service || !details.trim()) {
+    if (!name.trim() || !phone.trim() || !service || !details.trim()) {
       setStatus("required");
       return;
     }
@@ -171,10 +140,13 @@ export default function ContactForm() {
     setIsSubmitting(true);
 
     try {
-      // Backend/API integration will be added here.
-      // This frontend currently does not send or store the inquiry.
-
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      sendLeadViaWhatsApp("New website message", [
+        ["Name", name],
+        ["Phone", phone],
+        ["Email", email],
+        ["Service", service],
+        ["Message", details],
+      ]);
 
       setStatus("success");
 
@@ -322,7 +294,7 @@ export default function ContactForm() {
                     onChange={handleChange}
                     placeholder={t.emailPlaceholder}
                     className={inputClass}
-                    required
+                    autoComplete="email"
                   />
                 </div>
               </div>

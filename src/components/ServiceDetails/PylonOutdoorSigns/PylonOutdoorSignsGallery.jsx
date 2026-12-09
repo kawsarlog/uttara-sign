@@ -9,8 +9,8 @@ import {
   ZoomIn,
   Images,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const galleryItems = [
   {
@@ -91,26 +91,10 @@ const content = {
 };
 
 export default function PylonOutdoorSignsGallery() {
-  const [language, setLanguage] = useState("EN");
+  const language = useLanguage();
   const [activeCategory, setActiveCategory] = useState("All Designs");
   const [selectedImage, setSelectedImage] = useState(null);
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      setLanguage(savedLanguage === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener("uttara-language-change", updateLanguage);
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", updateLanguage);
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -310,7 +294,7 @@ export default function PylonOutdoorSignsGallery() {
                 <X size={20} />
               </button>
 
-              <img
+              <img loading="lazy" decoding="async"
                 src={selectedImage.image}
                 alt={t.labels[selectedImage.category]}
                 className="max-h-[78vh] w-full rounded-xl object-contain"

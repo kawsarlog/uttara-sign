@@ -1,10 +1,10 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, MoveUpRight, Sparkles } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
 const content = {
   EN: {
@@ -30,24 +30,8 @@ const content = {
 };
 
 export default function ShopfrontSignageHero() {
-  const [language, setLanguage] = useState("EN");
+  const language = useLanguage();
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const saved = localStorage.getItem("uttara-language");
-      setLanguage(saved === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener("uttara-language-change", updateLanguage);
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", updateLanguage);
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[language];
 
@@ -126,7 +110,7 @@ export default function ShopfrontSignageHero() {
           className="relative"
         >
           <div className="relative min-h-[350px] overflow-hidden rounded-3xl bg-[#242424] sm:min-h-[440px]">
-            <img
+            <img loading="lazy" decoding="async"
               src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=90"
               alt="Modern retail shopfront interior"
               className="absolute inset-0 h-full w-full object-cover opacity-80"

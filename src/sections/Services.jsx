@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -9,6 +8,7 @@ import {
   ArrowRight,
   MoveUpRight,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
 const content = {
   EN: {
@@ -118,7 +118,7 @@ const content = {
         description:
           "দোকান, শোরুম ও রেস্টুরেন্টের স্বতন্ত্র ব্র্যান্ড উপস্থিতির জন্য আকর্ষণীয় থ্রিডি ডাইমেনশনাল লেটারিং।",
         image: "https://imglink.cc/cdn/Bya9fUH0Wq.jpg",
-        slug: "3d-channel-letters",
+        slug: "3d-channel-letter-signs",
         featured: true,
       },
       {
@@ -271,38 +271,8 @@ function ServiceCard({ service, index, serviceLabel, lang }) {
 }
 
 export default function Services() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
 
-  useEffect(() => {
-    const savedLang = localStorage.getItem("uttara-language");
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === "uttara-language" &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 

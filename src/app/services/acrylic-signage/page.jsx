@@ -1,4 +1,3 @@
-
 import AcrylicSignageHero from "@/components/ServiceDetails/AcrylicSignage/AcrylicSignageHero";
 import AcrylicSignageOverview from "@/components/ServiceDetails/AcrylicSignage/AcrylicSignageOverview";
 import AcrylicSignageTypes from "@/components/ServiceDetails/AcrylicSignage/AcrylicSignageTypes";
@@ -8,10 +7,13 @@ import AcrylicSignageProcess from "@/components/ServiceDetails/AcrylicSignage/Ac
 import AcrylicSignageGallery from "@/components/ServiceDetails/AcrylicSignage/AcrylicSignageGallery";
 import AcrylicSignageFAQ from "@/components/ServiceDetails/AcrylicSignage/AcrylicSignageFAQ";
 import AcrylicSignageCTA from "@/components/ServiceDetails/AcrylicSignage/AcrylicSignageCTA";
+import { serviceMetadata } from "@/lib/site";
+
+export const metadata = serviceMetadata("acrylic-signage");
 
 export default function AcrylicSignagePage() {
   return (
-    <main>
+    <>
       <AcrylicSignageHero />
       <AcrylicSignageOverview />
       <AcrylicSignageTypes />
@@ -21,6 +23,6 @@ export default function AcrylicSignagePage() {
       <AcrylicSignageGallery />
       <AcrylicSignageFAQ />
       <AcrylicSignageCTA />
-    </main>
+    </>
   );
 }

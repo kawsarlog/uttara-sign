@@ -1,9 +1,10 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Image as ImageIcon } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
 const content = {
   EN: {
@@ -98,25 +99,9 @@ const content = {
 };
 
 export default function ShopfrontSignageGallery() {
-  const [language, setLanguage] = useState("EN");
+  const language = useLanguage();
   const [activeCategory, setActiveCategory] = useState("all");
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const saved = localStorage.getItem("uttara-language");
-      setLanguage(saved === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener("uttara-language-change", updateLanguage);
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", updateLanguage);
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[language];
 

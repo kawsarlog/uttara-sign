@@ -11,8 +11,8 @@ import {
   MoveUpRight,
   Sparkles,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 const FALLBACK_IMAGE = "/images/services/services-hero.jpg";
 
 const content = {
@@ -35,42 +35,10 @@ const content = {
 };
 
 export default function ProjectDetailsHero({ project }) {
-  const [lang, setLang] = useState("EN");
-  const [imageSrc, setImageSrc] = useState(
-    project?.image || FALLBACK_IMAGE
-  );
-
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLanguage = localStorage.getItem(
-        LANGUAGE_STORAGE_KEY
-      );
-
-      setLang(savedLanguage === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener(
-      "uttara-language-change",
-      updateLanguage
-    );
-
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener(
-        "uttara-language-change",
-        updateLanguage
-      );
-
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
-
-  useEffect(() => {
-    setImageSrc(project?.image || FALLBACK_IMAGE);
-  }, [project?.image]);
+  const lang = useLanguage();
+  const primaryImage = project?.image || FALLBACK_IMAGE;
+  const [failedSrc, setFailedSrc] = useState(null);
+  const imageSrc = failedSrc === primaryImage ? FALLBACK_IMAGE : primaryImage;
 
   const t = content[lang];
   const title = project?.title?.[lang] || project?.title?.EN;
@@ -177,7 +145,7 @@ export default function ProjectDetailsHero({ project }) {
                 sizes="(max-width: 1024px) 100vw, 55vw"
                 onError={() => {
                   if (imageSrc !== FALLBACK_IMAGE) {
-                    setImageSrc(FALLBACK_IMAGE);
+                    setFailedSrc(primaryImage);
                   }
                 }}
                 className="object-cover transition-transform duration-1000 group-hover:scale-105"

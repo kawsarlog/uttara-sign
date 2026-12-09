@@ -32,12 +32,45 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Bangla text: use the Bengali face first and give it room to breathe */
+:lang(bn) body,
+body :lang(bn) {
+  font-family: var(--font-bengali), var(--font-montserrat), system-ui, sans-serif;
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #e63946;
+  outline-offset: 2px;
+}
+
+/* Space for the mobile sticky action bar */
+@media (max-width: 1023.98px) {
+  body {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-montserrat), sans-serif;
+  font-family: var(--font-montserrat), var(--font-bengali), "Segoe UI", system-ui, sans-serif;
+  overflow-x: clip;
   transition:
     background-color 0.3s ease,
     color 0.3s ease;

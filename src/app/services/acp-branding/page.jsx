@@ -7,10 +7,13 @@ import ACPBrandingProcess from "@/components/ServiceDetails/ACPBranding/ACPBrand
 import ACPBrandingGallery from "@/components/ServiceDetails/ACPBranding/ACPBrandingGallery";
 import ACPBrandingFAQ from "@/components/ServiceDetails/ACPBranding/ACPBrandingFAQ";
 import ACPBrandingCTA from "@/components/ServiceDetails/ACPBranding/ACPBrandingCTA";
+import { serviceMetadata } from "@/lib/site";
+
+export const metadata = serviceMetadata("acp-branding");
 
 export default function ACPBrandingPage() {
   return (
-    <main>
+    <>
       <ACPBrandingHero />
       <ACPBrandingOverview />
       <ACPBrandingTypes />
@@ -20,6 +23,6 @@ export default function ACPBrandingPage() {
       <ACPBrandingGallery />
       <ACPBrandingFAQ />
       <ACPBrandingCTA />
-    </main>
+    </>
   );
 }

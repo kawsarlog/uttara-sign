@@ -8,8 +8,8 @@ import {
   MessageCircleQuestion,
   ArrowUpRight,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const content = {
   EN: {
@@ -142,26 +142,10 @@ const content = {
 const categoryValues = ["All", "Printing", "Materials", "Orders"];
 
 export default function DigitalPrintingBannersFAQ() {
-  const [language, setLanguage] = useState("EN");
+  const language = useLanguage();
   const [activeCategory, setActiveCategory] = useState("All");
   const [openIndex, setOpenIndex] = useState(0);
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      setLanguage(savedLanguage === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener("uttara-language-change", updateLanguage);
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", updateLanguage);
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[language];
 
@@ -171,10 +155,6 @@ export default function DigitalPrintingBannersFAQ() {
       : t.questions.filter(
           (item) => item.category === activeCategory
         );
-
-  useEffect(() => {
-    setOpenIndex(filteredQuestions.length > 0 ? 0 : -1);
-  }, [activeCategory, language]);
 
   return (
     <section className="relative overflow-hidden bg-[var(--background)] py-20 sm:py-24 lg:py-28">
@@ -213,7 +193,7 @@ export default function DigitalPrintingBannersFAQ() {
               <button
                 key={category}
                 type="button"
-                onClick={() => setActiveCategory(category)}
+                onClick={() => (setActiveCategory(category), setOpenIndex(0))}
                 className={`rounded-full border px-5 py-2.5 text-xs font-semibold transition-all duration-300 ${
                   isActive
                     ? "border-[var(--brand)] bg-[var(--brand)] text-white"

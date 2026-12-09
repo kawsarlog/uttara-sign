@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const noopSubscribe = () => () => {};
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -10,11 +13,9 @@ import {
   Mail,
   MapPin,
   MessageCircle,
-  Facebook,
-  Instagram,
-  Linkedin,
-  Youtube,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
+import { site } from "@/lib/site";
 
 /* =========================
    FOOTER DATA (EN & BANGLA)
@@ -34,7 +35,7 @@ const content = {
     followUs: "Follow Us",
     quickLinksTitle: "Quick Links",
     quickLinks: [
-      { name: "Home", href:"/#top" },
+      { name: "Home", href: "/" },
       { name: "Services", href: "/services" },
       { name: "Our Projects", href: "/projects" },
       { name: "About Us", href: "/about" },
@@ -69,7 +70,7 @@ const content = {
         icon: Phone,
         label: "Phone",
         value: "01781681828",
-        href: "tel:01781681828",
+        href: "tel:+8801781681828",
       },
       {
         icon: Mail,
@@ -103,7 +104,7 @@ const content = {
     followUs: "ফলো করুন",
     quickLinksTitle: "কুইক লিংকস",
     quickLinks: [
-      { name: "হোম", href:"/#top" },
+      { name: "হোম", href: "/" },
       { name: "সেবাসমূহ", href: "/services" },
       { name: "আমাদের প্রজেক্ট", href: "/projects" },
       { name: "আমাদের সম্পর্কে", href: "/about" },
@@ -113,7 +114,7 @@ const content = {
     ],
     servicesTitle: "আমাদের সেবাসমূহ",
     services: [
-      { name: "থ্রিডি চ্যানেল লেটারস", href: "/services/3d-channel-letters" },
+      { name: "থ্রিডি চ্যানেল লেটারস", href: "/services/3d-channel-letter-signs" },
       { name: "এলইডি সাইনেজ", href: "/services/led-signage" },
       { name: "অ্যাক্রিলিক সাইনেজ", href: "/services/acrylic-signage" },
       {
@@ -138,7 +139,7 @@ const content = {
         icon: Phone,
         label: "ফোন",
         value: "01781681828",
-        href: "tel:01781681828",
+        href: "tel:+8801781681828",
       },
       {
         icon: Mail,
@@ -161,13 +162,8 @@ const content = {
   },
 };
 
-// Add confirmed official social profile URLs here.
-const socialLinks = [
-  // { name: "Facebook", href: "YOUR_FACEBOOK_URL", icon: Facebook },
-  // { name: "Instagram", href: "YOUR_INSTAGRAM_URL", icon: Instagram },
-  // { name: "LinkedIn", href: "YOUR_LINKEDIN_URL", icon: Linkedin },
-  // { name: "YouTube", href: "YOUR_YOUTUBE_URL", icon: Youtube },
-];
+// Official social profile URLs are configured in src/lib/site.js (site.socials).
+const socialLinks = [];
 
 /* =========================
    ANIMATION VARIANTS
@@ -210,41 +206,14 @@ const linkVariants = {
 ========================= */
 
 export default function Footer() {
-  const [lang, setLang] = useState("EN");
-  const [currentYear, setCurrentYear] = useState("2026");
+  const lang = useLanguage();
+  const currentYear = useSyncExternalStore(
+    noopSubscribe,
+    () => new Date().getFullYear(),
+    () => null
+  );
 
-  useEffect(() => {
-    setCurrentYear(String(new Date().getFullYear()));
 
-    const savedLang = localStorage.getItem("uttara-language");
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === "uttara-language" &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 
@@ -339,24 +308,20 @@ export default function Footer() {
           {/* BRAND COLUMN */}
           <motion.div variants={itemVariants} className="lg:col-span-4">
             {/* Original Logo */}
-            <Link
-              
-              href="/#top" 
-              aria-label="Go to homepage"
-              className="inline-flex"
-            >
-              {/* Black logo for Light Mode */}
-              <img
-                src="/uttara-sign-logo-light-hd.webp"
-                alt="Uttara Sign"
-                className="block h-auto w-[165px] object-contain dark:hidden"
+            <Link href="/" aria-label="Uttara Sign home" className="inline-flex">
+              <Image
+                src="/brand/uttara-sign-logo.webp"
+                alt="Uttara Sign – Professional Signage Solutions"
+                width={960}
+                height={343}
+                className="block h-14 w-auto dark:hidden"
               />
-
-              {/* White logo for Dark Mode */}
-              <img
-                src="/uttara-sign-logo-dark-hd.webp"
-                alt="Uttara Sign"
-                className="hidden h-auto w-[165px] object-contain dark:block"
+              <Image
+                src="/brand/uttara-sign-logo-white.webp"
+                alt="Uttara Sign – Professional Signage Solutions"
+                width={960}
+                height={343}
+                className="hidden h-14 w-auto dark:block"
               />
             </Link>
 
@@ -476,7 +441,7 @@ export default function Footer() {
                         {item.label}
                       </span>
 
-                      <span className="mt-2 block text-sm font-medium leading-6 transition-colors group-hover:text-[#E63946]">
+                      <span className="mt-2 block break-words [overflow-wrap:anywhere] text-sm font-medium leading-6 transition-colors group-hover:text-[#E63946]">
                         {item.value}
                       </span>
                     </span>
@@ -499,7 +464,7 @@ export default function Footer() {
 
             {/* WhatsApp */}
             <motion.a
-              href="https://wa.me/8801781681828"
+              href={site.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               whileHover={{ y: -4 }}

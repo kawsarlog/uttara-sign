@@ -10,8 +10,8 @@ import {
   FolderOpen,
   Layers3,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 const FALLBACK_IMAGE = "/images/services/services-hero.jpg";
 
 const categories = [
@@ -178,11 +178,8 @@ const fadeUp = {
 };
 
 function ProjectCardImage({ src, alt }) {
-  const [imgSrc, setImgSrc] = useState(src);
-
-  useEffect(() => {
-    setImgSrc(src);
-  }, [src]);
+  const [failedSrc, setFailedSrc] = useState(null);
+  const imgSrc = failedSrc === src ? FALLBACK_IMAGE : src;
 
   return (
     <Image
@@ -191,9 +188,7 @@ function ProjectCardImage({ src, alt }) {
       fill
       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
       onError={() => {
-        if (imgSrc !== FALLBACK_IMAGE) {
-          setImgSrc(FALLBACK_IMAGE);
-        }
+        setFailedSrc(src);
       }}
       className="object-cover transition-transform duration-700 group-hover:scale-105"
     />
@@ -201,41 +196,9 @@ function ProjectCardImage({ src, alt }) {
 }
 
 export default function ProjectGallery() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
   const [activeCategory, setActiveCategory] = useState("all");
 
-  useEffect(() => {
-    const savedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-
-    if (savedLang === "EN" || savedLang === "বাংলা") {
-      setLang(savedLang);
-    }
-
-    const handleLangChange = (event) => {
-      const nextLang = event?.detail;
-
-      if (nextLang === "EN" || nextLang === "বাংলা") {
-        setLang(nextLang);
-      }
-    };
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === LANGUAGE_STORAGE_KEY &&
-        (event.newValue === "EN" || event.newValue === "বাংলা")
-      ) {
-        setLang(event.newValue);
-      }
-    };
-
-    window.addEventListener("uttara-language-change", handleLangChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", handleLangChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
   const currentCategoryNames = categoryNames[lang] || categoryNames.EN;

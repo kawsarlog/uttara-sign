@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Lightbulb,
@@ -11,8 +11,8 @@ import {
   CheckCircle2,
   Sparkles,
 } from "lucide-react";
+import { useLanguage } from "@/lib/preferences";
 
-const LANGUAGE_STORAGE_KEY = "uttara-language";
 
 const signageImages = {
   channelLetter:
@@ -243,24 +243,8 @@ function SignageTypeCard({ item, index, lang }) {
 }
 
 export default function LEDSignageTypes() {
-  const [lang, setLang] = useState("EN");
+  const lang = useLanguage();
 
-  useEffect(() => {
-    const updateLanguage = () => {
-      const savedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      setLang(savedLang === "বাংলা" ? "বাংলা" : "EN");
-    };
-
-    updateLanguage();
-
-    window.addEventListener("uttara-language-change", updateLanguage);
-    window.addEventListener("storage", updateLanguage);
-
-    return () => {
-      window.removeEventListener("uttara-language-change", updateLanguage);
-      window.removeEventListener("storage", updateLanguage);
-    };
-  }, []);
 
   const t = content[lang] || content.EN;
 
